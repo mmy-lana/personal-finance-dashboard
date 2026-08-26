@@ -103,7 +103,9 @@ export function AppSider({
         position: 'sticky',
         top: 0,
         height: '100vh',
-        overflow: 'auto',
+        alignSelf: 'flex-start',
+        overflowY: 'auto',
+        overflowX: 'hidden',
         borderInlineEnd: '1px solid rgba(226, 232, 240, 0.9)',
       }}
     >

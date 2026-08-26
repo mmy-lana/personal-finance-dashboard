@@ -25,7 +25,6 @@ const shellStyle: CSSProperties = { minHeight: '100vh' };
  */
 export function AppShell({ children }: AppShellProps) {
   const screens = Grid.useBreakpoint();
-  const isDesktop = screens.lg === true;
   const isMobile = screens.md !== true;
   const { actions } = useHeaderActionsContext();
 
@@ -36,21 +35,20 @@ export function AppShell({ children }: AppShellProps) {
     padding: isMobile ? '16px 12px' : 24,
   };
 
-  // Derived collapse state: tablet defaults to the icon-only rail, desktop
-  // starts expanded. The user's manual toggle wins until a breakpoint change.
+  // Default to expanded (false) on desktop; preserve user manual toggle if set.
   const [collapsedOverride, setCollapsedOverride] = useState<boolean | null>(null);
-  const navCollapsed = collapsedOverride ?? !isDesktop;
+  const navCollapsed = collapsedOverride !== null ? collapsedOverride : isMobile;
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   return (
-    <Layout style={shellStyle}>
+    <Layout hasSider style={shellStyle}>
       <AppSider
         isMobile={isMobile}
         collapsed={navCollapsed}
         mobileOpen={mobileNavOpen}
         onMobileClose={() => setMobileNavOpen(false)}
       />
-      <Layout>
+      <Layout style={{ minWidth: 0 }}>
         <AppHeader
           isMobile={isMobile}
           navCollapsed={navCollapsed}

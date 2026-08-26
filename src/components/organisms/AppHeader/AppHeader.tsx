@@ -33,6 +33,7 @@ const headerStyle: React.CSSProperties = {
   alignItems: 'center',
   gap: 16,
   paddingInline: 24,
+  background: '#FFFFFF',
   borderBottom: '1px solid rgba(226, 232, 240, 0.9)',
 };
 

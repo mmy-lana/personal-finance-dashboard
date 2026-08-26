@@ -34,7 +34,6 @@ const COLUMNS: ColumnsType<SummaryColumns> = [
     title: 'Month',
     dataIndex: 'label',
     key: 'label',
-    width: 140,
     render: (_label, record) => (
       <span style={{ fontWeight: 500, color: BRAND.inkSoft }}>{formatMonthLong(record.month)}</span>
     ),
@@ -44,7 +43,6 @@ const COLUMNS: ColumnsType<SummaryColumns> = [
     dataIndex: 'income',
     key: 'income',
     align: 'right',
-    width: 115,
     render: (income: number) => <CurrencyText value={income} tone="positive" />,
   },
   {
@@ -52,7 +50,6 @@ const COLUMNS: ColumnsType<SummaryColumns> = [
     dataIndex: 'expense',
     key: 'expense',
     align: 'right',
-    width: 115,
     render: (expense: number) => <CurrencyText value={expense} />,
   },
   {
@@ -60,7 +57,6 @@ const COLUMNS: ColumnsType<SummaryColumns> = [
     dataIndex: 'net',
     key: 'net',
     align: 'right',
-    width: 115,
     render: (net: number) => (
       <CurrencyText value={net} tone={net >= 0 ? 'positive' : 'negative'} />
     ),
@@ -70,7 +66,6 @@ const COLUMNS: ColumnsType<SummaryColumns> = [
     dataIndex: 'savingsRate',
     key: 'savingsRate',
     align: 'right',
-    width: 105,
     render: (rate: number) => (
       <span
         style={{
