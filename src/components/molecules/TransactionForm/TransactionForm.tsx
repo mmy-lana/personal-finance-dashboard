@@ -8,7 +8,9 @@ import {
   EXPENSE_CATEGORIES,
   INCOME_CATEGORIES,
 } from '@/domain/finance/constants/categories';
-import { ACCOUNTS, CURRENCY_SYMBOL } from '@/domain/finance/constants/currency';
+import { ACCOUNTS } from '@/domain/finance/constants/currency';
+import { CURRENCIES } from '@/domain/finance/constants/currencies';
+import { useFinance } from '@/state/finance/FinanceContext';
 import { BRAND } from '@/lib/theme/palette';
 import type { TransactionFormValues } from './TransactionForm.types';
 
@@ -61,6 +63,8 @@ export function TransactionForm({
   submitLabel,
 }: TransactionFormProps) {
   const selectedType = Form.useWatch('type', form) ?? 'expense';
+  const { currency } = useFinance();
+  const currencySymbol = CURRENCIES[currency].symbol;
 
   return (
     <Form
@@ -134,7 +138,7 @@ export function TransactionForm({
               max={1_000_000_000}
               step={0.01}
               precision={2}
-              prefix={CURRENCY_SYMBOL}
+              prefix={currencySymbol}
               placeholder="0.00"
             />
           </Form.Item>

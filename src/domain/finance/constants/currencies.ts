@@ -18,3 +18,11 @@ export const CURRENCIES: Record<CurrencyCode, CurrencyConfig> = {
 };
 
 export const DEFAULT_CURRENCY: CurrencyCode = 'USD';
+
+/** Default fraction digits per currency when none is requested (JPY has none). */
+export const CURRENCY_DECIMALS: Record<CurrencyCode, number> = {
+  USD: 2,
+  EUR: 2,
+  GBP: 2,
+  JPY: 0,
+};

@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 
 import type { Budget, Transaction } from '@/domain/finance/types';
 import type { CurrencyCode } from '@/domain/finance/constants/currencies';
+import { CURRENCIES, CURRENCY_DECIMALS } from '@/domain/finance/constants/currencies';
 import { formatCurrency as formatCurrencyBase } from '@/lib/format/formatCurrency';
 
 import { createSeedFinanceState, financeReducer } from './reducer';
@@ -66,8 +67,14 @@ export function FinanceProvider({ children }: FinanceProviderProps) {
   }, []);
 
   const formatCurrency = useCallback(
-    (value: number, decimals?: number) => formatCurrencyBase(value, decimals ?? 2),
-    [],
+    (value: number, decimals?: number) =>
+      formatCurrencyBase(
+        value,
+        decimals ?? CURRENCY_DECIMALS[state.currency],
+        state.currency,
+        CURRENCIES[state.currency].locale,
+      ),
+    [state.currency],
   );
 
   const value = useMemo<FinanceContextValue>(

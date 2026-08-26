@@ -11,6 +11,7 @@ import { Avatar, Badge, Button, Layout, Space, Tooltip } from 'antd';
 import type { ReactNode } from 'react';
 
 import { BrandLogo } from '@/components/atoms/BrandLogo';
+import { USER_PROFILE } from '@/lib/profile';
 import { BRAND } from '@/lib/theme';
 
 export interface AppHeaderProps {
@@ -87,7 +88,7 @@ export function AppHeader({
           <Avatar style={{ background: avatarGradient }} icon={<UserOutlined />} />
           {!isMobile ? (
             <span style={{ fontWeight: 600, color: BRAND.inkSoft, whiteSpace: 'nowrap' }}>
-              Alex Morgan
+              {USER_PROFILE.name}
             </span>
           ) : null}
         </Space>

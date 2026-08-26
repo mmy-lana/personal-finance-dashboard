@@ -7,7 +7,7 @@ import type { BalancePoint } from '@/domain/finance/types';
 import { ChartCard } from '@/components/molecules/ChartCard';
 import { renderTooltip } from '@/lib/chart/CustomTooltip';
 import { AXIS_LINE_PROPS, GRID_PROPS, buildAxisTickProps } from '@/lib/chart/chartTheme';
-import { axisTickCurrency } from '@/lib/chart/formatters';
+import { useChartFormatters } from '@/lib/chart/useChartFormatters';
 import { BRAND } from '@/lib/theme/palette';
 
 export interface BalanceTrendChartProps {
@@ -19,6 +19,7 @@ export function BalanceTrendChart({ points }: BalanceTrendChartProps) {
   const screens = Grid.useBreakpoint();
   const isDesktop = screens.md === true;
   const height = isDesktop ? 280 : 240;
+  const { axisCurrency } = useChartFormatters();
 
   return (
     <ChartCard
@@ -47,7 +48,7 @@ export function BalanceTrendChart({ points }: BalanceTrendChartProps) {
           {...AXIS_LINE_PROPS}
           width={56}
           domain={['auto', 'auto']}
-          tickFormatter={(value) => axisTickCurrency(Number(value))}
+          tickFormatter={(value) => axisCurrency(Number(value))}
         />
         <Tooltip content={renderTooltip} cursor={{ stroke: BRAND.border }} />
         <Area

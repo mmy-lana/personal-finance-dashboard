@@ -20,7 +20,7 @@ import {
   GRID_PROPS,
   buildAxisTickProps,
 } from '@/lib/chart/chartTheme';
-import { axisTickCurrency } from '@/lib/chart/formatters';
+import { useChartFormatters } from '@/lib/chart/useChartFormatters';
 import { BRAND } from '@/lib/theme/palette';
 import type { IncomeExpenseChartProps } from './IncomeExpenseChart.types';
 
@@ -31,6 +31,7 @@ export function IncomeExpenseChart({ summaries }: IncomeExpenseChartProps) {
   const screens = Grid.useBreakpoint();
   const isDesktop = screens.md === true;
   const height = isDesktop ? 320 : 240;
+  const { axisCurrency } = useChartFormatters();
 
   return (
     <ChartCard
@@ -49,7 +50,7 @@ export function IncomeExpenseChart({ summaries }: IncomeExpenseChartProps) {
           {...AXIS_LINE_PROPS}
           {...buildAxisTickProps(summaries.length, isDesktop)}
         />
-        <YAxis {...AXIS_LINE_PROPS} width={52} tickFormatter={(value) => axisTickCurrency(Number(value))} />
+        <YAxis {...AXIS_LINE_PROPS} width={52} tickFormatter={(value) => axisCurrency(Number(value))} />
         <Tooltip content={renderTooltip} cursor={CURSOR_STYLE} />
         <Legend wrapperStyle={{ fontSize: 12, color: BRAND.text }} iconType="circle" />
         <Bar dataKey="income" name="Income" fill={CHART_COLORS.income} radius={BAR_RADIUS} maxBarSize={28} />

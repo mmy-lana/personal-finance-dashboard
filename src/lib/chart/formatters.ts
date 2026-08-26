@@ -1,3 +1,4 @@
+import { CURRENCY_SYMBOL } from '@/domain/finance/constants/currency';
 import { formatCurrency } from '@/lib/format/formatCurrency';
 import { formatMonth } from '@/lib/format/formatMonth';
 
@@ -5,18 +6,21 @@ function trimTrailingZero(value: string): string {
   return value.endsWith('.0') ? value.slice(0, -2) : value;
 }
 
-/** Compact Y-axis currency ticks: 1200 → '$1.2k', 3_400_000 → '$3.4M'. */
-export function axisTickCurrency(value: number): string {
+/**
+ * Compact Y-axis currency ticks with an explicit symbol:
+ * 1200 → '$1.2k', 3_400_000 → '$3.4M'. Symbol comes from the active currency.
+ */
+export function axisTickCurrency(value: number, symbol: string = CURRENCY_SYMBOL): string {
   const sign = value < 0 ? '-' : '';
   const abs = Math.abs(value);
 
   if (abs >= 1_000_000) {
-    return `${sign}$${trimTrailingZero((abs / 1_000_000).toFixed(1))}M`;
+    return `${sign}${symbol}${trimTrailingZero((abs / 1_000_000).toFixed(1))}M`;
   }
   if (abs >= 1_000) {
-    return `${sign}$${trimTrailingZero((abs / 1_000).toFixed(1))}k`;
+    return `${sign}${symbol}${trimTrailingZero((abs / 1_000).toFixed(1))}k`;
   }
-  return `${sign}$${Math.round(abs)}`;
+  return `${sign}${symbol}${Math.round(abs)}`;
 }
 
 /** Full-precision currency for tooltip rows. */

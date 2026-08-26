@@ -1,6 +1,6 @@
 'use client';
 
-import { formatCurrency } from '@/lib/format/formatCurrency';
+import { useFinance } from '@/state/finance/FinanceContext';
 import { BRAND } from '@/lib/theme/palette';
 
 type Tone = 'default' | 'positive' | 'negative' | 'muted';
@@ -22,14 +22,16 @@ const TONE_COLORS: Record<Tone, string> = {
   muted: BRAND.text,
 };
 
-/** Formatted currency span with tabular numerals. Pure presentational atom. */
+/** Formatted currency span with tabular numerals; bound to the active currency. */
 export function CurrencyText({
   value,
-  decimals = 2,
+  decimals,
   size = 14,
   weight = 600,
   tone = 'default',
 }: CurrencyTextProps) {
+  const { formatCurrency: formatBound } = useFinance();
+
   return (
     <span
       style={{
@@ -40,7 +42,7 @@ export function CurrencyText({
         whiteSpace: 'nowrap',
       }}
     >
-      {formatCurrency(value, decimals)}
+      {formatBound(value, decimals)}
     </span>
   );
 }

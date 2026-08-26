@@ -2,7 +2,7 @@
 
 import type { TooltipContentProps } from 'recharts';
 
-import { formatCurrency } from '@/lib/format/formatCurrency';
+import { useChartFormatters } from '@/lib/chart/useChartFormatters';
 import { BRAND } from '@/lib/theme/palette';
 
 const shellStyle: React.CSSProperties = {
@@ -68,6 +68,7 @@ export function CustomTooltip({
   payload,
   label,
 }: TooltipContentProps) {
+  const { tooltipCurrency } = useChartFormatters();
   if (!active || payload.length === 0) return null;
 
   return (
@@ -77,7 +78,7 @@ export function CustomTooltip({
         <div key={`${entry.name}`} style={rowStyle}>
           <span aria-hidden="true" style={dotStyle(entry.color ?? BRAND.textMuted)} />
           <span style={nameStyle}>{entry.name}</span>
-          <span style={valueStyle}>{formatCurrency(toNumber(entry.value))}</span>
+          <span style={valueStyle}>{tooltipCurrency(toNumber(entry.value))}</span>
         </div>
       ))}
     </div>

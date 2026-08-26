@@ -9,7 +9,7 @@ import { CategoryLegendItem } from '@/components/molecules/CategoryLegendItem';
 import { ChartCard } from '@/components/molecules/ChartCard';
 import { renderTooltip } from '@/lib/chart/CustomTooltip';
 import { DONUT_PROPS } from '@/lib/chart/chartTheme';
-import { formatCurrency } from '@/lib/format/formatCurrency';
+import { useChartFormatters } from '@/lib/chart/useChartFormatters';
 import { BRAND } from '@/lib/theme/palette';
 
 export interface CategoryDonutProps {
@@ -29,6 +29,7 @@ export function CategoryDonut({ breakdown }: CategoryDonutProps) {
   const screens = Grid.useBreakpoint();
   const isDesktop = screens.md === true;
   const donutHeight = isDesktop ? 280 : 240;
+  const { format: formatBound } = useChartFormatters();
   const total = breakdown.reduce((sum, item) => sum + item.amount, 0);
 
   // On mobile the legend stacks below the donut at natural height; measure it
@@ -63,7 +64,7 @@ export function CategoryDonut({ breakdown }: CategoryDonutProps) {
       >
         <div
           role="img"
-          aria-label={`Expense breakdown by category, total ${formatCurrency(total, 0)}`}
+          aria-label={`Expense breakdown by category, total ${formatBound(total, 0)}`}
           style={{
             position: 'relative',
             width: '100%',
@@ -102,7 +103,7 @@ export function CategoryDonut({ breakdown }: CategoryDonutProps) {
                 fontVariantNumeric: 'tabular-nums',
               }}
             >
-              {formatCurrency(total, 0)}
+              {formatBound(total, 0)}
             </span>
           </div>
         </div>
