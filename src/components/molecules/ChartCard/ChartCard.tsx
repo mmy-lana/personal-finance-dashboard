@@ -14,12 +14,21 @@ export interface ChartCardProps {
   toolbar?: ReactNode;
   /** Pixel height of the chart container slot. */
   height: number;
+  /** Accessible name for the chart graphic; defaults to the card title. */
+  ariaLabel?: string;
   /** A single recharts chart element rendered inside ResponsiveContainer. */
   children: ReactElement;
 }
 
 /** Card shell for charts: branded header, toolbar slot, responsive chart slot. */
-export function ChartCard({ title, subtitle, toolbar, height, children }: ChartCardProps) {
+export function ChartCard({
+  title,
+  subtitle,
+  toolbar,
+  height,
+  ariaLabel,
+  children,
+}: ChartCardProps) {
   return (
     <Card
       variant="outlined"
@@ -34,9 +43,9 @@ export function ChartCard({ title, subtitle, toolbar, height, children }: ChartC
       extra={toolbar}
       styles={{ body: { paddingTop: 8 } }}
     >
-      <ResponsiveContainer width="100%" height={height}>
-        {children}
-      </ResponsiveContainer>
+      <div role="img" aria-label={ariaLabel ?? title}>
+        <ResponsiveContainer width="100%" height={height}>{children}</ResponsiveContainer>
+      </div>
     </Card>
   );
 }

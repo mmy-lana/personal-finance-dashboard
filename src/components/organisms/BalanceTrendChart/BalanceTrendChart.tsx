@@ -20,7 +20,12 @@ export function BalanceTrendChart({ points }: BalanceTrendChartProps) {
   const height = screens.md === true ? 280 : 240;
 
   return (
-    <ChartCard title="Balance Trend" subtitle="Cumulative balance by month" height={height}>
+    <ChartCard
+      title="Balance Trend"
+      subtitle="Cumulative balance by month"
+      ariaLabel="Area chart of cumulative balance by month"
+      height={height}
+    >
       <AreaChart data={points} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
         <defs>
           <linearGradient id={AREA_GRADIENT_ID} x1="0" y1="0" x2="0" y2="1">

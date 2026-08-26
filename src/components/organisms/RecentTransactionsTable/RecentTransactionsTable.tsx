@@ -20,7 +20,7 @@ export function RecentTransactionsTable({ transactions }: RecentTransactionsTabl
       variant="outlined"
       title="Recent Transactions"
       extra={
-        <span style={{ fontSize: 13, color: '#94A3B8' }}>
+        <span style={{ fontSize: 13, color: '#475569' }}>
           Showing latest {transactions.length}
         </span>
       }

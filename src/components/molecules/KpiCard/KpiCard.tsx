@@ -58,7 +58,7 @@ export function KpiCard({
         {delta !== undefined ? (
           <>
             <DeltaTag delta={delta} upIsGood={upIsGood} />
-            <span style={{ fontSize: 12, color: BRAND.textMuted }}>vs prior month</span>
+            <span style={{ fontSize: 12, color: BRAND.text }}>vs prior month</span>
           </>
         ) : null}
       </div>

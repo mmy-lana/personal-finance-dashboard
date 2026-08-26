@@ -34,6 +34,7 @@ export function IncomeExpenseChart({ summaries }: IncomeExpenseChartProps) {
     <ChartCard
       title="Income vs Expense"
       subtitle="Monthly cash flow"
+      ariaLabel="Grouped bar chart comparing monthly income and expense"
       height={height}
     >
       <BarChart data={summaries} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
