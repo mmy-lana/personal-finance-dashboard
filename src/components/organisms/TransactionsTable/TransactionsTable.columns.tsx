@@ -1,5 +1,7 @@
 'use client';
 
+import { EditOutlined, DeleteOutlined } from '@ant-design/icons';
+import { Button, Space, Tooltip } from 'antd';
 import dayjs from 'dayjs';
 import type { ColumnsType } from 'antd/es/table';
 
@@ -15,14 +17,26 @@ export interface TransactionColumnFlags {
   showType: boolean;
 }
 
+export interface TransactionColumnOptions extends TransactionColumnFlags {
+  /** Enables the row-actions column (full variant only). */
+  onEdit?: (txn: Transaction) => void;
+  onDelete?: (id: string) => void;
+}
+
 const TYPE_LABEL: Record<TxnType, string> = {
   income: 'Income',
   expense: 'Expense',
 };
 
+const STATUS_COLOR: Record<TxnStatus, string> = {
+  completed: BRAND.accent,
+  pending: BRAND.warning,
+  failed: BRAND.danger,
+};
+
 /** Builds the transactions column set filtered by responsive flags. */
 export function buildTransactionColumns(
-  flags: TransactionColumnFlags,
+  options: TransactionColumnOptions,
 ): ColumnsType<Transaction> {
   const columns: ColumnsType<Transaction> = [
     {
@@ -68,7 +82,7 @@ export function buildTransactionColumns(
     },
   ];
 
-  if (flags.showAccount) {
+  if (options.showAccount) {
     columns.push({
       title: 'Account',
       dataIndex: 'account',
@@ -80,7 +94,7 @@ export function buildTransactionColumns(
     });
   }
 
-  if (flags.showType) {
+  if (options.showType) {
     columns.push({
       title: 'Type',
       dataIndex: 'type',
@@ -121,12 +135,7 @@ export function buildTransactionColumns(
           gap: 6,
           fontSize: 12.5,
           textTransform: 'capitalize',
-          color:
-            status === 'completed'
-              ? BRAND.accent
-              : status === 'pending'
-                ? BRAND.warning
-                : BRAND.danger,
+          color: STATUS_COLOR[status],
           fontWeight: 600,
         }}
       >
@@ -138,6 +147,43 @@ export function buildTransactionColumns(
       </span>
     ),
   });
+
+  if (options.onEdit || options.onDelete) {
+    columns.push({
+      title: '',
+      key: 'actions',
+      fixed: 'right',
+      align: 'right',
+      width: 96,
+      render: (_, record) => (
+        <Space size={0}>
+          {options.onEdit ? (
+            <Tooltip title="Edit">
+              <Button
+                type="text"
+                size="small"
+                icon={<EditOutlined />}
+                aria-label={`Edit ${record.description}`}
+                onClick={() => options.onEdit?.(record)}
+              />
+            </Tooltip>
+          ) : null}
+          {options.onDelete ? (
+            <Tooltip title="Delete">
+              <Button
+                type="text"
+                size="small"
+                danger
+                icon={<DeleteOutlined />}
+                aria-label={`Delete ${record.description}`}
+                onClick={() => options.onDelete?.(record.id)}
+              />
+            </Tooltip>
+          ) : null}
+        </Space>
+      ),
+    });
+  }
 
   return columns;
 }

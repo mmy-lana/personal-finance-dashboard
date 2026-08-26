@@ -7,7 +7,7 @@ import { BalanceTrendChart } from '@/components/organisms/BalanceTrendChart';
 import { CategoryDonut } from '@/components/organisms/CategoryDonut';
 import { IncomeExpenseChart } from '@/components/organisms/IncomeExpenseChart';
 import { KpiSummaryRow } from '@/components/organisms/KpiSummaryRow';
-import { RecentTransactionsTable } from '@/components/organisms/RecentTransactionsTable';
+import { TransactionsTable } from '@/components/organisms/TransactionsTable';
 import { FilterSegmented } from '@/components/molecules/FilterSegmented';
 import { useDashboardViewModel } from '@/state/finance/useDashboardViewModel';
 import { useHeaderActions } from '@/state/ui/HeaderActionsContext';
@@ -44,7 +44,7 @@ export function DashboardPage() {
           <BalanceTrendChart points={view.balanceTrend} />
         </Col>
         <Col span={24}>
-          <RecentTransactionsTable transactions={view.recent} />
+          <TransactionsTable transactions={view.recent} variant="summary" />
         </Col>
       </Row>
     </Flex>
