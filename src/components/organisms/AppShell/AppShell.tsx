@@ -2,13 +2,18 @@
 
 import { Grid, Layout } from 'antd';
 import { useState } from 'react';
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 
 import { AppHeader } from '@/components/organisms/AppHeader';
 import { AppSider } from '@/components/organisms/AppSider';
-import type { AppShellProps } from './AppShell.types';
+import { useHeaderActionsContext } from '@/state/ui/HeaderActionsContext';
 
 const { Content } = Layout;
+
+export interface AppShellProps {
+  /** Page-level content rendered in the main content region. */
+  children: ReactNode;
+}
 
 const shellStyle: CSSProperties = { minHeight: '100vh' };
 
@@ -24,11 +29,13 @@ const contentStyle: CSSProperties = {
  * Responsive application frame.
  * ≥ lg: expanded sider + header trigger. md–lg: icon-only sider by default.
  * < md: sider hidden, hamburger opens a Drawer; header stays compact.
+ * Mounted once by the route-group layout; page actions arrive via context.
  */
-export function AppShell({ children, actionsSlot }: AppShellProps) {
+export function AppShell({ children }: AppShellProps) {
   const screens = Grid.useBreakpoint();
   const isDesktop = screens.lg === true;
   const isMobile = screens.md !== true;
+  const { actions } = useHeaderActionsContext();
 
   // Derived collapse state: tablet defaults to the icon-only rail, desktop
   // starts expanded. The user's manual toggle wins until a breakpoint change.
@@ -50,7 +57,7 @@ export function AppShell({ children, actionsSlot }: AppShellProps) {
           navCollapsed={navCollapsed}
           onToggleNav={() => setCollapsedOverride(!navCollapsed)}
           onOpenMobileNav={() => setMobileNavOpen(true)}
-          actionsSlot={actionsSlot}
+          actionsSlot={actions}
         />
         <Content>
           <div style={contentStyle}>{children}</div>

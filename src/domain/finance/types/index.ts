@@ -6,6 +6,7 @@ export type {
   TxnStatus,
   TxnType,
 } from './transaction.types';
+export type { CurrencyCode } from '../constants/currencies';
 export type { MonthlySummary } from './summary.types';
 export type { CategoryBreakdown, CategoryBreakdownItem } from './breakdown.types';
 export type { BalancePoint } from './balance.types';

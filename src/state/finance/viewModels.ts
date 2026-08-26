@@ -4,7 +4,7 @@ import type { KpiSummary } from '@/domain/finance/types';
 import type { MonthlySummary } from '@/domain/finance/types';
 import type { Transaction } from '@/domain/finance/types';
 
-/** Everything the dashboard renders, derived once per period change. */
+/** Everything the dashboard renders, derived once per period/data change. */
 export interface DashboardViewModel {
   summaries: MonthlySummary[];
   expenseBreakdown: CategoryBreakdown;
