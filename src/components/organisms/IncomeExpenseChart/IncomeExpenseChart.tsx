@@ -18,6 +18,7 @@ import {
   BAR_RADIUS,
   CHART_COLORS,
   GRID_PROPS,
+  buildAxisTickProps,
 } from '@/lib/chart/chartTheme';
 import { axisTickCurrency } from '@/lib/chart/formatters';
 import { BRAND } from '@/lib/theme/palette';
@@ -28,7 +29,8 @@ const CURSOR_STYLE = { fill: 'rgba(15, 23, 42, 0.04)' } as const;
 /** Grouped monthly bars: income (teal) vs expense (red), branded tooltips. */
 export function IncomeExpenseChart({ summaries }: IncomeExpenseChartProps) {
   const screens = Grid.useBreakpoint();
-  const height = screens.md === true ? 320 : 240;
+  const isDesktop = screens.md === true;
+  const height = isDesktop ? 320 : 240;
 
   return (
     <ChartCard
@@ -37,12 +39,15 @@ export function IncomeExpenseChart({ summaries }: IncomeExpenseChartProps) {
       ariaLabel="Grouped bar chart comparing monthly income and expense"
       height={height}
     >
-      <BarChart data={summaries} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+      <BarChart
+        data={summaries}
+        margin={{ top: 8, right: 8, left: 0, bottom: isDesktop || summaries.length <= 6 ? 0 : 20 }}
+      >
         <CartesianGrid {...GRID_PROPS} />
         <XAxis
           dataKey="label"
           {...AXIS_LINE_PROPS}
-          interval={screens.sm === true ? 0 : 'preserveStartEnd'}
+          {...buildAxisTickProps(summaries.length, isDesktop)}
         />
         <YAxis {...AXIS_LINE_PROPS} width={52} tickFormatter={(value) => axisTickCurrency(Number(value))} />
         <Tooltip content={renderTooltip} cursor={CURSOR_STYLE} />

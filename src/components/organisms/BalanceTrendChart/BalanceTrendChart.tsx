@@ -6,7 +6,7 @@ import { Area, AreaChart, CartesianGrid, Tooltip, XAxis, YAxis } from 'recharts'
 import type { BalancePoint } from '@/domain/finance/types';
 import { ChartCard } from '@/components/molecules/ChartCard';
 import { renderTooltip } from '@/lib/chart/CustomTooltip';
-import { AXIS_LINE_PROPS, GRID_PROPS } from '@/lib/chart/chartTheme';
+import { AXIS_LINE_PROPS, GRID_PROPS, buildAxisTickProps } from '@/lib/chart/chartTheme';
 import { axisTickCurrency } from '@/lib/chart/formatters';
 import { BRAND } from '@/lib/theme/palette';
 
@@ -17,7 +17,8 @@ export interface BalanceTrendChartProps {
 /** Cumulative balance area chart with a soft brand-blue gradient fill. */
 export function BalanceTrendChart({ points }: BalanceTrendChartProps) {
   const screens = Grid.useBreakpoint();
-  const height = screens.md === true ? 280 : 240;
+  const isDesktop = screens.md === true;
+  const height = isDesktop ? 280 : 240;
 
   return (
     <ChartCard
@@ -26,7 +27,10 @@ export function BalanceTrendChart({ points }: BalanceTrendChartProps) {
       ariaLabel="Area chart of cumulative balance by month"
       height={height}
     >
-      <AreaChart data={points} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+      <AreaChart
+        data={points}
+        margin={{ top: 8, right: 8, left: 0, bottom: isDesktop || points.length <= 6 ? 0 : 20 }}
+      >
         <defs>
           <linearGradient id={AREA_GRADIENT_ID} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor={BRAND.primary} stopOpacity={0.28} />
@@ -37,7 +41,7 @@ export function BalanceTrendChart({ points }: BalanceTrendChartProps) {
         <XAxis
           dataKey="label"
           {...AXIS_LINE_PROPS}
-          interval={screens.sm === true ? 0 : 'preserveStartEnd'}
+          {...buildAxisTickProps(points.length, isDesktop)}
         />
         <YAxis
           {...AXIS_LINE_PROPS}

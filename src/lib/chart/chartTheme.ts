@@ -45,3 +45,28 @@ export const AXIS_LINE_PROPS = {
   tickLine: false,
   tick: AXIS_TICK_STYLE,
 } as const;
+
+export interface AxisTickProps {
+  /** Lets recharts auto-hide colliding labels instead of forcing every tick. */
+  interval: 'preserveStartEnd';
+  /** Minimum px gap between rendered ticks before recharts thins them. */
+  minTickGap: number;
+  /** Rotation applied only on tight mobile layouts with many points. */
+  angle?: number;
+  /** Anchor matching the rotation so angled labels hug their tick. */
+  textAnchor?: 'end';
+}
+
+/**
+ * Shared X-axis tick strategy for the monthly charts.
+ * Desktop shows all months (recharts thins only on real overlap); below `md`
+ * with more than 6 points the labels rotate -25° to stay readable.
+ */
+export function buildAxisTickProps(dataLength: number, isDesktop: boolean): AxisTickProps {
+  const angled = !isDesktop && dataLength > 6;
+  return {
+    interval: 'preserveStartEnd',
+    minTickGap: isDesktop ? 8 : 24,
+    ...(angled ? { angle: -25 as const, textAnchor: 'end' as const } : {}),
+  };
+}
