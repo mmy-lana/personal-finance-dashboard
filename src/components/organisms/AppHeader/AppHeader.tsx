@@ -50,7 +50,13 @@ export function AppHeader({
   actionsSlot,
 }: AppHeaderProps) {
   return (
-    <Layout.Header style={headerStyle}>
+    <Layout.Header
+      style={{
+        ...headerStyle,
+        paddingInline: isMobile ? 12 : 24,
+        gap: isMobile ? 8 : 16,
+      }}
+    >
       {isMobile ? (
         <Button
           type="text"
@@ -67,7 +73,7 @@ export function AppHeader({
         />
       )}
 
-      <BrandLogo />
+      <BrandLogo withWordmark={!isMobile} size={isMobile ? 30 : 36} />
 
       <div style={{ flex: 1 }} />
 

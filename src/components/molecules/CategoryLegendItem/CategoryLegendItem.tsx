@@ -28,7 +28,19 @@ export function CategoryLegendItem({ color, label, amount, share }: CategoryLege
         aria-hidden="true"
         style={{ width: 10, height: 10, borderRadius: 5, background: color, flexShrink: 0 }}
       />
-      <span style={{ flex: 1, fontSize: 13, color: BRAND.inkSoft }}>{label}</span>
+      <span
+        style={{
+          flex: 1,
+          minWidth: 0,
+          fontSize: 13,
+          color: BRAND.inkSoft,
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+          whiteSpace: 'nowrap',
+        }}
+      >
+        {label}
+      </span>
       <CurrencyText value={amount} size={13} />
       <span
         style={{
@@ -37,6 +49,7 @@ export function CategoryLegendItem({ color, label, amount, share }: CategoryLege
           width: 48,
           textAlign: 'right',
           fontVariantNumeric: 'tabular-nums',
+          flexShrink: 0,
         }}
       >
         {formatPercent(share, 1)}

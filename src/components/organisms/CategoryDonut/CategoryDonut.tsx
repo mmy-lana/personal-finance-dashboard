@@ -1,7 +1,6 @@
 'use client';
 
 import { Grid } from 'antd';
-import { useEffect, useRef, useState } from 'react';
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
 
 import type { CategoryBreakdown } from '@/domain/finance/types';
@@ -17,9 +16,6 @@ export interface CategoryDonutProps {
   breakdown: CategoryBreakdown;
 }
 
-/** Gap between the donut column and the legend column. */
-const COLUMN_GAP = 8;
-
 /**
  * Expense donut with a centered total and a share legend list.
  * The chart owns an inner ResponsiveContainer so it always fills its column,
@@ -28,38 +24,23 @@ const COLUMN_GAP = 8;
 export function CategoryDonut({ breakdown }: CategoryDonutProps) {
   const screens = Grid.useBreakpoint();
   const isDesktop = screens.md === true;
-  const donutHeight = isDesktop ? 280 : 240;
+  const donutHeight = isDesktop ? 260 : 220;
   const { format: formatBound } = useChartFormatters();
   const total = breakdown.reduce((sum, item) => sum + item.amount, 0);
 
-  // On mobile the legend stacks below the donut at natural height; measure it
-  // so the card grows to fit instead of clipping (pre-mount uses a fallback).
-  const legendRef = useRef<HTMLDivElement | null>(null);
-  const [legendHeight, setLegendHeight] = useState(320);
-
-  useEffect(() => {
-    const element = legendRef.current;
-    if (!element || typeof ResizeObserver === 'undefined') return;
-
-    const observer = new ResizeObserver((entries) => {
-      for (const entry of entries) setLegendHeight(entry.contentRect.height);
-    });
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-
-  const cardChartHeight = isDesktop
-    ? donutHeight
-    : Math.ceil(donutHeight + COLUMN_GAP + Math.max(legendHeight, donutHeight));
-
   return (
-    <ChartCard title="Where Money Goes" subtitle="Expenses by category" height={cardChartHeight}>
+    <ChartCard
+      title="Where Money Goes"
+      subtitle="Expenses by category"
+      height={isDesktop ? donutHeight : undefined as unknown as number}
+    >
       <div
         style={{
           display: 'flex',
           flexDirection: isDesktop ? 'row' : 'column',
           alignItems: isDesktop ? 'center' : 'stretch',
-          gap: COLUMN_GAP,
+          gap: 16,
+          width: '100%',
         }}
       >
         <div
@@ -67,13 +48,12 @@ export function CategoryDonut({ breakdown }: CategoryDonutProps) {
           aria-label={`Expense breakdown by category, total ${formatBound(total, 0)}`}
           style={{
             position: 'relative',
-            width: '100%',
+            width: isDesktop ? 210 : '100%',
             height: donutHeight,
-            flex: '1 1 240px',
-            minWidth: 240,
+            flexShrink: 0,
           }}
         >
-          <ResponsiveContainer width="100%" height={donutHeight}>
+          <ResponsiveContainer width="100%" height="100%">
             <PieChart>
               <Pie data={breakdown} dataKey="amount" nameKey="category" {...DONUT_PROPS}>
                 {breakdown.map((item) => (
@@ -94,10 +74,10 @@ export function CategoryDonut({ breakdown }: CategoryDonutProps) {
               pointerEvents: 'none',
             }}
           >
-            <span style={{ fontSize: 12, color: BRAND.textMuted }}>Total spent</span>
+            <span style={{ fontSize: 11, color: BRAND.textMuted }}>Total spent</span>
             <span
               style={{
-                fontSize: 20,
+                fontSize: 18,
                 fontWeight: 700,
                 color: BRAND.ink,
                 fontVariantNumeric: 'tabular-nums',
@@ -109,13 +89,13 @@ export function CategoryDonut({ breakdown }: CategoryDonutProps) {
         </div>
 
         <div
-          ref={legendRef}
           style={{
-            flex: '1 1 200px',
-            minWidth: 200,
+            flex: 1,
+            minWidth: 0,
+            width: '100%',
             maxHeight: isDesktop ? donutHeight : 'none',
             overflowY: isDesktop ? 'auto' : 'visible',
-            paddingRight: 4,
+            paddingRight: isDesktop ? 4 : 0,
           }}
         >
           {breakdown.map((item) => (

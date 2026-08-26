@@ -6,6 +6,7 @@ import {
   BarChart,
   CartesianGrid,
   Legend,
+  ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
@@ -40,22 +41,24 @@ export function IncomeExpenseChart({ summaries }: IncomeExpenseChartProps) {
       ariaLabel="Grouped bar chart comparing monthly income and expense"
       height={height}
     >
-      <BarChart
-        data={summaries}
-        margin={{ top: 8, right: 8, left: 0, bottom: isDesktop || summaries.length <= 6 ? 0 : 20 }}
-      >
-        <CartesianGrid {...GRID_PROPS} />
-        <XAxis
-          dataKey="label"
-          {...AXIS_LINE_PROPS}
-          {...buildAxisTickProps(summaries.length, isDesktop)}
-        />
-        <YAxis {...AXIS_LINE_PROPS} width={52} tickFormatter={(value) => axisCurrency(Number(value))} />
-        <Tooltip content={renderTooltip} cursor={CURSOR_STYLE} />
-        <Legend wrapperStyle={{ fontSize: 12, color: BRAND.text }} iconType="circle" />
-        <Bar dataKey="income" name="Income" fill={CHART_COLORS.income} radius={BAR_RADIUS} maxBarSize={28} />
-        <Bar dataKey="expense" name="Expense" fill={CHART_COLORS.expense} radius={BAR_RADIUS} maxBarSize={28} />
-      </BarChart>
+      <ResponsiveContainer width="100%" height={height}>
+        <BarChart
+          data={summaries}
+          margin={{ top: 8, right: 8, left: 0, bottom: isDesktop || summaries.length <= 6 ? 0 : 20 }}
+        >
+          <CartesianGrid {...GRID_PROPS} />
+          <XAxis
+            dataKey="label"
+            {...AXIS_LINE_PROPS}
+            {...buildAxisTickProps(summaries.length, isDesktop)}
+          />
+          <YAxis {...AXIS_LINE_PROPS} width={52} tickFormatter={(value) => axisCurrency(Number(value))} />
+          <Tooltip content={renderTooltip} cursor={CURSOR_STYLE} />
+          <Legend wrapperStyle={{ fontSize: 12, color: BRAND.text }} iconType="circle" />
+          <Bar dataKey="income" name="Income" fill={CHART_COLORS.income} radius={BAR_RADIUS} maxBarSize={28} />
+          <Bar dataKey="expense" name="Expense" fill={CHART_COLORS.expense} radius={BAR_RADIUS} maxBarSize={28} />
+        </BarChart>
+      </ResponsiveContainer>
     </ChartCard>
   );
 }

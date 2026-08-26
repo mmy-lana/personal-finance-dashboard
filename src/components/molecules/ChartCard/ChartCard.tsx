@@ -2,9 +2,6 @@
 
 import { Card } from 'antd';
 import type { ReactElement, ReactNode } from 'react';
-
-import { ResponsiveContainer } from 'recharts';
-
 import { BRAND } from '@/lib/theme/palette';
 
 export interface ChartCardProps {
@@ -43,8 +40,12 @@ export function ChartCard({
       extra={toolbar}
       styles={{ body: { paddingTop: 8 } }}
     >
-      <div role="img" aria-label={ariaLabel ?? title}>
-        <ResponsiveContainer width="100%" height={height}>{children}</ResponsiveContainer>
+      <div
+        role="img"
+        aria-label={ariaLabel ?? title}
+        style={{ width: '100%', minHeight: height, height: height ?? 'auto' }}
+      >
+        {children}
       </div>
     </Card>
   );

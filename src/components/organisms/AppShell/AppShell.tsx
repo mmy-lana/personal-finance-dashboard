@@ -17,14 +17,6 @@ export interface AppShellProps {
 
 const shellStyle: CSSProperties = { minHeight: '100vh' };
 
-/** Content column: capped at 1440px and centered on ultra-wide screens. */
-const contentStyle: CSSProperties = {
-  maxWidth: 1440,
-  width: '100%',
-  margin: '0 auto',
-  padding: 24,
-};
-
 /**
  * Responsive application frame.
  * ≥ lg: expanded sider + header trigger. md–lg: icon-only sider by default.
@@ -36,6 +28,13 @@ export function AppShell({ children }: AppShellProps) {
   const isDesktop = screens.lg === true;
   const isMobile = screens.md !== true;
   const { actions } = useHeaderActionsContext();
+
+  const contentStyle: CSSProperties = {
+    maxWidth: 1440,
+    width: '100%',
+    margin: '0 auto',
+    padding: isMobile ? '16px 12px' : 24,
+  };
 
   // Derived collapse state: tablet defaults to the icon-only rail, desktop
   // starts expanded. The user's manual toggle wins until a breakpoint change.
