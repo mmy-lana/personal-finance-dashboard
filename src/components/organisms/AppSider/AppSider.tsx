@@ -9,6 +9,9 @@ import {
 } from '@ant-design/icons';
 import { Drawer, Layout, Menu } from 'antd';
 import type { MenuProps } from 'antd';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import type { ReactElement } from 'react';
 
 import { BrandLogo } from '@/components/atoms/BrandLogo';
 
@@ -22,13 +25,20 @@ export interface AppSiderProps {
   onMobileClose: () => void;
 }
 
-/** Primary navigation entries. Only `/` exists today; the rest are reserved. */
-const NAV_ITEMS: MenuProps['items'] = [
-  { key: 'dashboard', icon: <DashboardOutlined />, label: 'Dashboard' },
-  { key: 'transactions', icon: <TransactionOutlined />, label: 'Transactions' },
-  { key: 'budgets', icon: <PieChartOutlined />, label: 'Budgets' },
-  { key: 'reports', icon: <LineChartOutlined />, label: 'Reports' },
-  { key: 'settings', icon: <SettingOutlined />, label: 'Settings' },
+interface NavItem {
+  /** Route path; doubles as the antd Menu selection key. */
+  key: string;
+  icon: ReactElement;
+  label: string;
+}
+
+/** Primary navigation. Keys are real App Router routes in the (app) group. */
+const NAV_ITEMS: readonly NavItem[] = [
+  { key: '/', icon: <DashboardOutlined />, label: 'Dashboard' },
+  { key: '/transactions', icon: <TransactionOutlined />, label: 'Transactions' },
+  { key: '/budgets', icon: <PieChartOutlined />, label: 'Budgets' },
+  { key: '/reports', icon: <LineChartOutlined />, label: 'Reports' },
+  { key: '/settings', icon: <SettingOutlined />, label: 'Settings' },
 ];
 
 interface AppNavMenuProps {
@@ -36,12 +46,20 @@ interface AppNavMenuProps {
 }
 
 function AppNavMenu({ onSelect }: AppNavMenuProps) {
+  const pathname = usePathname();
+
+  const items: MenuProps['items'] = NAV_ITEMS.map(({ key, icon, label }) => ({
+    key,
+    icon,
+    label: <Link href={key}>{label}</Link>,
+  }));
+
   return (
     <Menu
       mode="inline"
-      items={NAV_ITEMS}
-      selectedKeys={['dashboard']}
-      onSelect={onSelect}
+      items={items}
+      selectedKeys={[pathname]}
+      onClick={onSelect}
       style={{ borderInlineEnd: 'none', paddingTop: 8 }}
     />
   );
@@ -51,6 +69,8 @@ function AppNavMenu({ onSelect }: AppNavMenuProps) {
  * Application navigation.
  * Desktop/tablet: sticky light `Layout.Sider` (232px, collapsible to 80px).
  * Mobile (< md): left `Drawer` hosting the same menu.
+ * Active state derives from the URL via usePathname(); items are next/link
+ * so navigation is fully client-side and shareable.
  */
 export function AppSider({
   isMobile,
