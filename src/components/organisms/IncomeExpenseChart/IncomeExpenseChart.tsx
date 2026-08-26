@@ -1,0 +1,54 @@
+'use client';
+
+import { Grid } from 'antd';
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Legend,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
+
+import { ChartCard } from '@/components/molecules/ChartCard';
+import { renderTooltip } from '@/lib/chart/CustomTooltip';
+import {
+  AXIS_LINE_PROPS,
+  BAR_RADIUS,
+  CHART_COLORS,
+  GRID_PROPS,
+} from '@/lib/chart/chartTheme';
+import { axisTickCurrency } from '@/lib/chart/formatters';
+import { BRAND } from '@/lib/theme/palette';
+import type { IncomeExpenseChartProps } from './IncomeExpenseChart.types';
+
+const CURSOR_STYLE = { fill: 'rgba(15, 23, 42, 0.04)' } as const;
+
+/** Grouped monthly bars: income (teal) vs expense (red), branded tooltips. */
+export function IncomeExpenseChart({ summaries }: IncomeExpenseChartProps) {
+  const screens = Grid.useBreakpoint();
+  const height = screens.md === true ? 320 : 240;
+
+  return (
+    <ChartCard
+      title="Income vs Expense"
+      subtitle="Monthly cash flow"
+      height={height}
+    >
+      <BarChart data={summaries} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+        <CartesianGrid {...GRID_PROPS} />
+        <XAxis
+          dataKey="label"
+          {...AXIS_LINE_PROPS}
+          interval={screens.sm === true ? 0 : 'preserveStartEnd'}
+        />
+        <YAxis {...AXIS_LINE_PROPS} width={52} tickFormatter={(value) => axisTickCurrency(Number(value))} />
+        <Tooltip content={renderTooltip} cursor={CURSOR_STYLE} />
+        <Legend wrapperStyle={{ fontSize: 12, color: BRAND.text }} iconType="circle" />
+        <Bar dataKey="income" name="Income" fill={CHART_COLORS.income} radius={BAR_RADIUS} maxBarSize={28} />
+        <Bar dataKey="expense" name="Expense" fill={CHART_COLORS.expense} radius={BAR_RADIUS} maxBarSize={28} />
+      </BarChart>
+    </ChartCard>
+  );
+}

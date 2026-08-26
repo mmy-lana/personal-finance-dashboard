@@ -1,3 +1,5 @@
+import type { SVGProps } from 'react';
+
 import { BRAND } from '@/lib/theme/palette';
 
 /**
@@ -16,7 +18,8 @@ export const GRID_PROPS = {
   vertical: false,
 } as const;
 
-export const AXIS_TICK_STYLE: React.CSSProperties = {
+/** Recharts v3 ticks take SVG-text props, not full CSSProperties. */
+export const AXIS_TICK_STYLE: Pick<SVGProps<SVGTextElement>, 'fill' | 'fontSize'> = {
   fill: BRAND.textMuted,
   fontSize: 12,
 };

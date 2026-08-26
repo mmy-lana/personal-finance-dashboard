@@ -52,6 +52,14 @@ function toNumber(value: unknown): number {
 }
 
 /**
+ * Recharts v3 wants `content` as a render function (its props type carries
+ * required fields, so a bare element breaks element-type variance).
+ */
+export function renderTooltip(props: TooltipContentProps) {
+  return <CustomTooltip {...props} />;
+}
+
+/**
  * Branded recharts tooltip shell: month/label header, color-dot rows and
  * tabular currency values. Renders nothing while inactive.
  */
@@ -59,7 +67,7 @@ export function CustomTooltip({
   active,
   payload,
   label,
-}: TooltipContentProps<number, string>) {
+}: TooltipContentProps) {
   if (!active || payload.length === 0) return null;
 
   return (
