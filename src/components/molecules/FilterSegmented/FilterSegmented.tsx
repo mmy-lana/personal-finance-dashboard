@@ -4,11 +4,11 @@ import { Segmented } from 'antd';
 
 import type { PeriodPreset } from '@/types/common.types';
 
-const OPTIONS = [
+const OPTIONS: { label: string; value: PeriodPreset }[] = [
   { label: '1M', value: '1M' },
   { label: '6M', value: '6M' },
   { label: '12M', value: '12M' },
-] as const;
+];
 
 export interface FilterSegmentedProps {
   value: PeriodPreset;

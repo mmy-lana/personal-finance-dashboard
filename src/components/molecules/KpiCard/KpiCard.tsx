@@ -1,7 +1,6 @@
 'use client';
 
 import { Card, Statistic } from 'antd';
-import type { ReactNode } from 'react';
 
 import { DeltaTag } from '@/components/atoms/DeltaTag';
 import { BRAND } from '@/lib/theme/palette';
