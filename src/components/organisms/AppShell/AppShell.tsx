@@ -25,7 +25,7 @@ const contentStyle: CSSProperties = {
  * ≥ lg: expanded sider + header trigger. md–lg: icon-only sider by default.
  * < md: sider hidden, hamburger opens a Drawer; header stays compact.
  */
-export function AppShell({ children }: AppShellProps) {
+export function AppShell({ children, actionsSlot }: AppShellProps) {
   const screens = Grid.useBreakpoint();
   const isDesktop = screens.lg === true;
   const isMobile = screens.md !== true;
@@ -50,6 +50,7 @@ export function AppShell({ children }: AppShellProps) {
           navCollapsed={navCollapsed}
           onToggleNav={() => setCollapsedOverride(!navCollapsed)}
           onOpenMobileNav={() => setMobileNavOpen(true)}
+          actionsSlot={actionsSlot}
         />
         <Content>
           <div style={contentStyle}>{children}</div>
