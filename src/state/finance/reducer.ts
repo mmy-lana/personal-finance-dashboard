@@ -1,6 +1,7 @@
 import { DEFAULT_CURRENCY } from '@/domain/finance/constants/currencies';
-import { MOCK_TRANSACTIONS, STARTING_BALANCE } from '@/domain/finance/mock';
+import { DEFAULT_BUDGETS, MOCK_TRANSACTIONS, STARTING_BALANCE } from '@/domain/finance/mock';
 
+import type { Budget } from '@/domain/finance/types';
 import type { FinanceAction, FinanceState } from './FinanceContext.types';
 
 /**
@@ -12,6 +13,7 @@ export function createSeedFinanceState(): FinanceState {
     transactions: [...MOCK_TRANSACTIONS],
     startingBalance: STARTING_BALANCE,
     currency: DEFAULT_CURRENCY,
+    budgets: [...DEFAULT_BUDGETS],
     hydrated: false,
   };
 }
@@ -44,6 +46,18 @@ export function financeReducer(state: FinanceState, action: FinanceAction): Fina
 
     case 'SET_CURRENCY':
       return { ...state, currency: action.payload };
+
+    case 'SET_BUDGET': {
+      const { category, monthlyLimit } = action.payload;
+      const limit = Math.max(0, monthlyLimit);
+      const exists = state.budgets.some((budget) => budget.category === category);
+      const budgets: Budget[] = exists
+        ? state.budgets.map((budget) =>
+            budget.category === category ? { ...budget, monthlyLimit: limit } : budget,
+          )
+        : [...state.budgets, { category, monthlyLimit: limit }];
+      return { ...state, budgets };
+    }
 
     case 'RESET_TO_MOCK': {
       const seed = createSeedFinanceState();

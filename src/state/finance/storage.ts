@@ -1,4 +1,4 @@
-import type { Transaction } from '@/domain/finance/types';
+import type { Budget, Transaction } from '@/domain/finance/types';
 import { CURRENCIES, DEFAULT_CURRENCY } from '@/domain/finance/constants/currencies';
 import type { CurrencyCode } from '@/domain/finance/constants/currencies';
 
@@ -15,6 +15,7 @@ interface StoredFinanceState {
   transactions: Transaction[];
   startingBalance: number;
   currency: CurrencyCode;
+  budgets: Budget[];
 }
 
 function isTransaction(value: unknown): value is Transaction {
@@ -40,6 +41,18 @@ function isCurrencyCode(value: unknown): value is CurrencyCode {
   return typeof value === 'string' && value in CURRENCIES;
 }
 
+function isBudget(value: unknown): value is Budget {
+  if (typeof value !== 'object' || value === null) return false;
+  const candidate = value as Partial<Budget>;
+  return (
+    typeof candidate.category === 'string' &&
+    candidate.category.length > 0 &&
+    typeof candidate.monthlyLimit === 'number' &&
+    Number.isFinite(candidate.monthlyLimit) &&
+    candidate.monthlyLimit >= 0
+  );
+}
+
 function parseStoredState(raw: string): StoredFinanceState | null {
   let parsed: unknown;
   try {
@@ -52,6 +65,9 @@ function parseStoredState(raw: string): StoredFinanceState | null {
   const candidate = parsed as Partial<StoredFinanceState>;
   if (!Array.isArray(candidate.transactions)) return null;
   const transactions = candidate.transactions.filter(isTransaction);
+  const budgets = Array.isArray(candidate.budgets)
+    ? candidate.budgets.filter(isBudget)
+    : [];
 
   return {
     transactions,
@@ -60,6 +76,7 @@ function parseStoredState(raw: string): StoredFinanceState | null {
         ? candidate.startingBalance
         : 0,
     currency: isCurrencyCode(candidate.currency) ? candidate.currency : DEFAULT_CURRENCY,
+    budgets,
   };
 }
 
@@ -83,6 +100,7 @@ export function saveFinanceState(state: FinanceState): void {
     transactions: state.transactions,
     startingBalance: state.startingBalance,
     currency: state.currency,
+    budgets: state.budgets,
   };
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));

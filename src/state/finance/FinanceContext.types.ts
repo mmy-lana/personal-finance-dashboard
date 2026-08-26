@@ -1,5 +1,5 @@
 import type { CurrencyCode } from '@/domain/finance/constants/currencies';
-import type { Transaction } from '@/domain/finance/types';
+import type { Budget, Transaction } from '@/domain/finance/types';
 
 /** Full client-side finance store state. */
 export interface FinanceState {
@@ -8,6 +8,8 @@ export interface FinanceState {
   /** Balance before the first known month; seeds the balance trend. */
   startingBalance: number;
   currency: CurrencyCode;
+  /** Monthly category budgets; seeded from DEFAULT_BUDGETS, editable per row. */
+  budgets: Budget[];
   /** False until the post-mount localStorage hydration has been applied. */
   hydrated: boolean;
 }
@@ -19,6 +21,7 @@ export type FinanceAction =
   | { type: 'DELETE_TRANSACTION'; payload: { id: string } }
   | { type: 'SET_STARTING_BALANCE'; payload: number }
   | { type: 'SET_CURRENCY'; payload: CurrencyCode }
+  | { type: 'SET_BUDGET'; payload: { category: Budget['category']; monthlyLimit: number } }
   | { type: 'RESET_TO_MOCK' };
 
 /** Everything pages consume from the finance store. */
@@ -28,6 +31,7 @@ export interface FinanceContextValue extends FinanceState {
   deleteTransaction: (id: string) => void;
   setStartingBalance: (startingBalance: number) => void;
   setCurrency: (currency: CurrencyCode) => void;
+  setBudget: (category: Budget['category'], monthlyLimit: number) => void;
   resetToMock: () => void;
   /** Bound to the active state currency; reformats everywhere on change. */
   formatCurrency: (value: number, decimals?: number) => string;

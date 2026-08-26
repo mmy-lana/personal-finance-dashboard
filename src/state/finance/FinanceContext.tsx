@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer } from 'react';
 import type { ReactNode } from 'react';
 
-import type { Transaction } from '@/domain/finance/types';
+import type { Budget, Transaction } from '@/domain/finance/types';
 import type { CurrencyCode } from '@/domain/finance/constants/currencies';
 import { formatCurrency as formatCurrencyBase } from '@/lib/format/formatCurrency';
 
@@ -57,6 +57,10 @@ export function FinanceProvider({ children }: FinanceProviderProps) {
     dispatch({ type: 'SET_CURRENCY', payload: currency });
   }, []);
 
+  const setBudget = useCallback((category: Budget['category'], monthlyLimit: number) => {
+    dispatch({ type: 'SET_BUDGET', payload: { category, monthlyLimit } });
+  }, []);
+
   const resetToMock = useCallback(() => {
     dispatch({ type: 'RESET_TO_MOCK' });
   }, []);
@@ -74,6 +78,7 @@ export function FinanceProvider({ children }: FinanceProviderProps) {
       deleteTransaction,
       setStartingBalance,
       setCurrency,
+      setBudget,
       resetToMock,
       formatCurrency,
     }),
@@ -84,6 +89,7 @@ export function FinanceProvider({ children }: FinanceProviderProps) {
       deleteTransaction,
       setStartingBalance,
       setCurrency,
+      setBudget,
       resetToMock,
       formatCurrency,
     ],
