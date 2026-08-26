@@ -7,3 +7,4 @@ export { filterTransactionsByPeriod } from './filterTransactionsByPeriod';
 export { filterTransactions } from './filterTransactions';
 export type { TransactionFilters } from './filterTransactions';
 export { computeBudgetVsActual } from './computeBudgetVsActual';
+export { filterTransactionsByDateRange } from './filterTransactionsByDateRange';
