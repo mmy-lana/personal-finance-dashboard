@@ -3,7 +3,7 @@ import type { TxnCategory } from '../types/transaction.types';
 
 /**
  * Deterministic mock dataset: 12 contiguous months (Sep 2025 → Aug 2026),
- * 124 transactions. No randomness — SSR and client render identical data,
+ * 127 transactions. No randomness — SSR and client render identical data,
  * so selectors are stable across hydration.
  */
 

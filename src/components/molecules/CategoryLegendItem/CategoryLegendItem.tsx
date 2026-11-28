@@ -1,9 +1,7 @@
 'use client';
 
 import { CurrencyText } from '@/components/atoms/CurrencyText';
-
 import { formatPercent } from '@/lib/format/formatPercent';
-import { BRAND } from '@/lib/theme/palette';
 
 export interface CategoryLegendItemProps {
   color: string;
@@ -13,47 +11,19 @@ export interface CategoryLegendItemProps {
   share: number;
 }
 
-/** Donut legend row: color dot, category label, amount and share. */
+/**
+ * Legend row for the expense donut: category swatch, label, amount and share.
+ *
+ * The swatch is square rather than a dot so it reads as a printed key, and the
+ * share column has a fixed width with tabular figures so the values stack.
+ */
 export function CategoryLegendItem({ color, label, amount, share }: CategoryLegendItemProps) {
   return (
-    <div
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 10,
-        padding: '6px 0',
-      }}
-    >
-      <span
-        aria-hidden="true"
-        style={{ width: 10, height: 10, borderRadius: 5, background: color, flexShrink: 0 }}
-      />
-      <span
-        style={{
-          flex: 1,
-          minWidth: 0,
-          fontSize: 13,
-          color: BRAND.inkSoft,
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
-          whiteSpace: 'nowrap',
-        }}
-      >
-        {label}
-      </span>
-      <CurrencyText value={amount} size={13} />
-      <span
-        style={{
-          fontSize: 12,
-          color: BRAND.textMuted,
-          width: 48,
-          textAlign: 'right',
-          fontVariantNumeric: 'tabular-nums',
-          flexShrink: 0,
-        }}
-      >
-        {formatPercent(share, 1)}
-      </span>
+    <div className="ff-legend-row">
+      <span aria-hidden="true" className="ff-legend-swatch" style={{ background: color }} />
+      <span className="ff-legend-label">{label}</span>
+      <CurrencyText value={amount} size="sm" />
+      <span className="ff-legend-share">{formatPercent(share, 1)}</span>
     </div>
   );
 }

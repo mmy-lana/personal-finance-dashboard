@@ -11,7 +11,8 @@ function hasCleared(txn: Transaction): boolean {
 /**
  * Aggregates transactions into ascending monthly summaries.
  * Pending transactions are included (they are committed spend/income);
- * failed ones are excluded. Savings rate is clamped to 0..1 per contract.
+ * failed ones are excluded. Savings rate is signed (net / income) so
+ * deficit months surface as negative instead of being clamped to 0.
  */
 export function computeMonthlySummaries(
   txns: readonly Transaction[],
@@ -39,14 +40,14 @@ export function computeMonthlySummaries(
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([month, { income, expense }]) => {
       const net = income - expense;
-      const rawSavingsRate = income === 0 ? 0 : net / income;
+      const savingsRate = income === 0 ? 0 : net / income;
       return {
         month,
         label: formatMonth(month),
         income,
         expense,
         net,
-        savingsRate: Math.min(Math.max(rawSavingsRate, 0), 1),
+        savingsRate,
       };
     });
 }

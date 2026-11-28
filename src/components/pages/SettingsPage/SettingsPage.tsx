@@ -1,7 +1,7 @@
 'use client';
 
-import { Flex } from 'antd';
 
+import { PageHeader } from '@/components/atoms/PageHeader';
 import { SettingsPanel } from '@/components/organisms/SettingsPanel';
 
 /**
@@ -10,8 +10,13 @@ import { SettingsPanel } from '@/components/organisms/SettingsPanel';
  */
 export function SettingsPage() {
   return (
-    <Flex vertical gap={24}>
+    <div className="ff-stack">
+      <PageHeader
+        eyebrow="Workspace"
+        title="Settings"
+        meta="Currency, starting balance, profile and the data kept in this browser"
+      />
       <SettingsPanel />
-    </Flex>
+    </div>
   );
 }

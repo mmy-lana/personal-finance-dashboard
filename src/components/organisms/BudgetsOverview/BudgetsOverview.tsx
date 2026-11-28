@@ -1,14 +1,14 @@
 'use client';
 
 import { EditOutlined } from '@ant-design/icons';
-import { Button, Card, Divider, Empty, Flex, InputNumber, Popover, Space } from 'antd';
+import { Button, Empty, Flex, InputNumber, Popover, Space } from 'antd';
 import { useState } from 'react';
 
 import { BudgetProgressItem } from '@/components/molecules/BudgetProgressItem';
+import { DocumentCard } from '@/components/molecules/DocumentCard';
 import { CurrencyText } from '@/components/atoms/CurrencyText';
 import type { BudgetVsActual, ExpenseCategory } from '@/domain/finance/types';
 import { useFinance } from '@/state/finance/FinanceContext';
-import { BRAND } from '@/lib/theme/palette';
 
 export interface BudgetsOverviewProps {
   /** Long display label of the selected month, e.g. 'August 2026'. */
@@ -37,7 +37,7 @@ function LimitEditor({ category, monthlyLimit }: LimitEditorProps) {
       }}
       title={`Edit ${category} budget`}
       content={
-        <Space direction="vertical" size={12}>
+        <Space direction="vertical" size="small">
           <InputNumber
             aria-label={`${category} monthly limit`}
             min={0}
@@ -74,8 +74,9 @@ function LimitEditor({ category, monthlyLimit }: LimitEditorProps) {
 }
 
 /**
- * Monthly budgets card: progress rows sorted by usage (from the page's
- * selector), inline per-category limit editing and a totals footer.
+ * Monthly budgets card: one row per category, sorted by usage by the page's
+ * selector, with inline limit editing and a totals footer that closes the ledger
+ * like a statement total.
  */
 export function BudgetsOverview({ monthLabel, items }: BudgetsOverviewProps) {
   const totalBudgeted = items.reduce((sum, item) => sum + item.budgeted, 0);
@@ -84,51 +85,52 @@ export function BudgetsOverview({ monthLabel, items }: BudgetsOverviewProps) {
 
   if (items.length === 0) {
     return (
-      <Card variant="outlined" title="Monthly Budgets">
+      <DocumentCard title="Monthly budgets">
         <Empty description="No budgets configured for this dataset" />
-      </Card>
+      </DocumentCard>
     );
   }
 
   return (
-    <Card
-      variant="outlined"
-      title="Monthly Budgets"
-      extra={<span style={{ fontSize: 13, color: BRAND.text }}>{monthLabel}</span>}
-      styles={{ body: { paddingTop: 8 } }}
+    <DocumentCard
+      title="Monthly budgets"
+      extra={<span className="ff-card-aside">{monthLabel}</span>}
+      bodyPaddingTop={4}
     >
       {items.map((item) => (
-        <div key={item.category} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-          <div style={{ flex: 1, minWidth: 0 }}>
+        <div key={item.category} className="ff-budget-line">
+          <div className="ff-budget-line-main">
             <BudgetProgressItem item={item} />
           </div>
           <LimitEditor category={item.category} monthlyLimit={item.budgeted} />
         </div>
       ))}
 
-      <Divider style={{ margin: '16px 0 12px' }} />
-      <Flex justify="space-between" align="center" gap={12} wrap="wrap">
-        <span style={{ fontSize: 13, color: BRAND.text }}>
-          Total budgeted <CurrencyText value={totalBudgeted} size={14} />
-        </span>
-        <span style={{ fontSize: 13, color: BRAND.text }}>
-          Spent <CurrencyText value={totalSpent} size={14} tone="negative" />
-        </span>
-        <span
-          style={{
-            fontSize: 13,
-            fontWeight: 600,
-            color: totalRemaining < 0 ? BRAND.danger : BRAND.accent,
-          }}
-        >
-          Remaining{' '}
-          <CurrencyText
-            value={totalRemaining}
-            size={14}
-            tone={totalRemaining < 0 ? 'negative' : 'positive'}
-          />
-        </span>
-      </Flex>
-    </Card>
+      <dl className="ff-totals">
+        <div className="ff-totals-row">
+          <dt>Total budgeted</dt>
+          <dd>
+            <CurrencyText value={totalBudgeted} size="md" />
+          </dd>
+        </div>
+        <div className="ff-totals-row">
+          <dt>Spent</dt>
+          <dd>
+            <CurrencyText value={totalSpent} size="md" tone="negative" />
+          </dd>
+        </div>
+        <div className="ff-totals-row ff-totals-row-strong">
+          <dt>Remaining</dt>
+          <dd>
+            <CurrencyText
+              value={totalRemaining}
+              size="md"
+              tone={totalRemaining < 0 ? 'negative' : 'positive'}
+              strong
+            />
+          </dd>
+        </div>
+      </dl>
+    </DocumentCard>
   );
 }

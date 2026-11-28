@@ -1,80 +1,56 @@
 'use client';
 
-import { Flex, Progress } from 'antd';
-import type { ProgressProps } from 'antd';
-
 import { CurrencyText } from '@/components/atoms/CurrencyText';
 import type { BudgetVsActual } from '@/domain/finance/types';
-import { BRAND } from '@/lib/theme/palette';
 
 export interface BudgetProgressItemProps {
   item: BudgetVsActual;
 }
 
+const PERCENT = 100;
+
 /**
- * One budget row: category label + usage %, a progress bar (capped at 100%
- * for the fill, raw % shown as text) and spent/limit/remaining amounts.
+ * One budget line: category, usage, a hairline measure and the money behind it.
+ *
+ * The bar is drawn here rather than with antd's `Progress` so it can be 3px tall
+ * with square ends and a single colour — a printed measure against a running total,
+ * not a status pill. It is decorative: the percentage is printed as text next to
+ * it, so the fill is hidden from assistive technology.
  */
 export function BudgetProgressItem({ item }: BudgetProgressItemProps) {
-  const pctWhole = Math.round(item.pct * 100);
-  const barPercent = Math.min(pctWhole, 100);
+  const pctWhole = Math.round(item.pct * PERCENT);
+  const fill = Math.min(pctWhole, PERCENT);
   const over = item.remaining < 0;
 
-  const status: ProgressProps['status'] =
-    item.pct > 1 ? 'exception' : item.pct > 0.9 ? 'active' : 'success';
-
   return (
-    <div style={{ padding: '10px 0' }}>
-      <Flex justify="space-between" align="center" gap={12}>
-        <span
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 8,
-            fontSize: 13,
-            fontWeight: 500,
-            color: BRAND.inkSoft,
-          }}
-        >
-          <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: 4, background: item.color }} />
+    <div className="ff-budget-row">
+      <div className="ff-budget-head">
+        <span className="ff-budget-category">
+          <span aria-hidden="true" className="ff-legend-swatch" style={{ background: item.color }} />
           {item.category}
         </span>
-        <span
-          style={{
-            fontSize: 13,
-            fontWeight: 600,
-            fontVariantNumeric: 'tabular-nums',
-            color: over ? BRAND.danger : BRAND.text,
-          }}
-        >
-          {pctWhole}%
-        </span>
-      </Flex>
+        <span className={`ff-budget-pct${over ? ' ff-tone-negative' : ''}`}>{pctWhole}%</span>
+      </div>
 
-      <Progress
-        percent={barPercent}
-        status={status}
-        strokeColor={item.color}
-        trailColor={BRAND.border}
-        showInfo={false}
-        aria-label={`${item.category} budget usage ${pctWhole}%`}
-      />
+      <span className="ff-measure ff-measure-strong" aria-hidden="true">
+        <span className="ff-measure-fill" style={{ width: `${fill}%`, background: item.color }} />
+      </span>
 
-      <Flex justify="space-between" align="center" gap={12} style={{ fontSize: 12, color: BRAND.text }}>
+      <div className="ff-budget-money">
         <span>
-          Spent <CurrencyText value={item.actual} size={12} /> of{' '}
-          <CurrencyText value={item.budgeted} size={12} />
+          Spent <CurrencyText value={item.actual} size="sm" /> of{' '}
+          <CurrencyText value={item.budgeted} size="sm" />
         </span>
         {over ? (
-          <span style={{ color: BRAND.danger, fontWeight: 600 }}>
-            Over by <CurrencyText value={Math.abs(item.remaining)} size={12} tone="negative" />
+          <span className="ff-tone-negative ff-amount-strong">
+            Over by <CurrencyText value={Math.abs(item.remaining)} size="sm" tone="negative" />
           </span>
         ) : (
           <span>
-            Left <CurrencyText value={item.remaining} size={12} tone="muted" />
+            Left <CurrencyText value={item.remaining} size="sm" tone="muted" />
           </span>
         )}
-      </Flex>
+      </div>
     </div>
   );
 }

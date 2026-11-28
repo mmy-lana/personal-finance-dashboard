@@ -27,12 +27,20 @@ export function useDashboardViewModel(period: PeriodPreset): DashboardViewModel 
   return useMemo<DashboardViewModel>(() => {
     const scoped = filterTransactionsByPeriod(transactions, period);
     const summaries = computeMonthlySummaries(scoped);
+    const scopedMonths = new Set(summaries.map((s) => s.month));
     const currentMonth = summaries.at(-1)?.month ?? '';
+    // Balance is cumulative over the full history: derive the trend from every
+    // month and keep only the scoped ones, so a scoped period shows the true
+    // running balance instead of restarting at the global starting balance.
+    const balanceTrend = computeBalanceTrend(
+      computeMonthlySummaries(transactions),
+      startingBalance,
+    ).filter((point) => scopedMonths.has(point.month));
 
     return {
       summaries,
       expenseBreakdown: computeCategoryBreakdown(scoped, 'expense'),
-      balanceTrend: computeBalanceTrend(summaries, startingBalance),
+      balanceTrend,
       kpis: computeKpis(summaries, currentMonth),
       recent: getRecentTransactions(scoped, RECENT_LIMIT),
     };

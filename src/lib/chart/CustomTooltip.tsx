@@ -3,48 +3,6 @@
 import type { TooltipContentProps } from 'recharts';
 
 import { useChartFormatters } from '@/lib/chart/useChartFormatters';
-import { BRAND } from '@/lib/theme/palette';
-
-const shellStyle: React.CSSProperties = {
-  background: BRAND.surface,
-  border: `1px solid ${BRAND.border}`,
-  borderRadius: 10,
-  boxShadow: '0 6px 24px rgba(15, 23, 42, 0.08)',
-  padding: '10px 14px',
-  minWidth: 150,
-};
-
-const labelStyle: React.CSSProperties = {
-  fontSize: 12,
-  fontWeight: 600,
-  color: BRAND.ink,
-  marginBottom: 6,
-};
-
-const rowStyle: React.CSSProperties = {
-  display: 'flex',
-  alignItems: 'center',
-  gap: 8,
-  fontSize: 12.5,
-  color: BRAND.inkSoft,
-  lineHeight: 1.9,
-};
-
-const dotStyle = (color: string): React.CSSProperties => ({
-  width: 8,
-  height: 8,
-  borderRadius: 4,
-  background: color,
-  flexShrink: 0,
-});
-
-const nameStyle: React.CSSProperties = { flex: 1, paddingRight: 12 };
-
-const valueStyle: React.CSSProperties = {
-  fontWeight: 600,
-  color: BRAND.ink,
-  fontVariantNumeric: 'tabular-nums',
-};
 
 function toNumber(value: unknown): number {
   if (Array.isArray(value)) return Number(value[0] ?? 0);
@@ -60,25 +18,27 @@ export function renderTooltip(props: TooltipContentProps) {
 }
 
 /**
- * Branded recharts tooltip shell: month/label header, color-dot rows and
- * tabular currency values. Renders nothing while inactive.
+ * Chart tooltip: the point label in small caps, then one tabular row per series.
+ *
+ * Styled by class rather than inline objects so the shell matches the card it
+ * floats over — same hairline, same radius, same type steps.
  */
-export function CustomTooltip({
-  active,
-  payload,
-  label,
-}: TooltipContentProps) {
+export function CustomTooltip({ active, payload, label }: TooltipContentProps) {
   const { tooltipCurrency } = useChartFormatters();
   if (!active || payload.length === 0) return null;
 
   return (
-    <div style={shellStyle}>
-      <div style={labelStyle}>{String(label ?? '')}</div>
+    <div className="ff-tooltip">
+      <p className="ff-tooltip-label">{String(label ?? '')}</p>
       {payload.map((entry) => (
-        <div key={`${entry.name}`} style={rowStyle}>
-          <span aria-hidden="true" style={dotStyle(entry.color ?? BRAND.textMuted)} />
-          <span style={nameStyle}>{entry.name}</span>
-          <span style={valueStyle}>{tooltipCurrency(toNumber(entry.value))}</span>
+        <div key={`${entry.name}`} className="ff-tooltip-row">
+          <span
+            aria-hidden="true"
+            className="ff-tooltip-dot"
+            style={{ background: entry.color ?? 'var(--color-ink-500)' }}
+          />
+          <span className="ff-tooltip-name">{entry.name}</span>
+          <span className="ff-tooltip-value">{tooltipCurrency(toNumber(entry.value))}</span>
         </div>
       ))}
     </div>

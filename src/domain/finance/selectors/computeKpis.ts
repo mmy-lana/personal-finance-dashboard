@@ -19,7 +19,8 @@ export function computeKpis(
   const totalIncome = summaries.reduce((sum, s) => sum + s.income, 0);
   const totalExpense = summaries.reduce((sum, s) => sum + s.expense, 0);
   const netSavings = totalIncome - totalExpense;
-  const savingsRate = totalIncome === 0 ? 0 : Math.min(Math.max(netSavings / totalIncome, 0), 1);
+  // Signed rate — overspending periods must surface as negative, not be clamped.
+  const savingsRate = totalIncome === 0 ? 0 : netSavings / totalIncome;
 
   const currentIndex = summaries.findIndex((s) => s.month === currentMonth);
   const previous = currentIndex > 0 ? summaries[currentIndex - 1] : undefined;

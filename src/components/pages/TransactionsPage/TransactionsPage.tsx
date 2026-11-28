@@ -1,9 +1,10 @@
 'use client';
 
 import { PlusOutlined } from '@ant-design/icons';
-import { App, Button, Flex } from 'antd';
+import { App, Button } from 'antd';
 import { useCallback, useMemo, useState } from 'react';
 
+import { PageHeader } from '@/components/atoms/PageHeader';
 import { TransactionFormModal } from '@/components/organisms/TransactionFormModal';
 import { TransactionsTable } from '@/components/organisms/TransactionsTable';
 import type { Transaction } from '@/domain/finance/types';
@@ -63,7 +64,12 @@ export function TransactionsPage() {
   useHeaderActions(headerActions);
 
   return (
-    <Flex vertical gap={24}>
+    <div className="ff-stack">
+      <PageHeader
+        eyebrow="Ledger"
+        title="Transactions"
+        meta={`${transactions.length} entries · search, filter and edit any line without leaving the table`}
+      />
       <TransactionsTable
         transactions={transactions}
         variant="full"
@@ -79,6 +85,6 @@ export function TransactionsPage() {
           if (!open) closeEditor();
         }}
       />
-    </Flex>
+    </div>
   );
 }

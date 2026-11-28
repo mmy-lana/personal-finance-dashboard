@@ -22,10 +22,10 @@ import {
   buildAxisTickProps,
 } from '@/lib/chart/chartTheme';
 import { useChartFormatters } from '@/lib/chart/useChartFormatters';
-import { BRAND } from '@/lib/theme/palette';
 import type { IncomeExpenseChartProps } from './IncomeExpenseChart.types';
 
-const CURSOR_STYLE = { fill: 'rgba(15, 23, 42, 0.04)' } as const;
+const CURSOR_STYLE = { fill: 'rgba(11, 18, 16, 0.04)' } as const;
+const LEGEND_STYLE = { fontSize: 12, color: 'var(--color-ink-600)' } as const;
 
 /** Grouped monthly bars: income (teal) vs expense (red), branded tooltips. */
 export function IncomeExpenseChart({ summaries }: IncomeExpenseChartProps) {
@@ -54,7 +54,7 @@ export function IncomeExpenseChart({ summaries }: IncomeExpenseChartProps) {
           />
           <YAxis {...AXIS_LINE_PROPS} width={52} tickFormatter={(value) => axisCurrency(Number(value))} />
           <Tooltip content={renderTooltip} cursor={CURSOR_STYLE} />
-          <Legend wrapperStyle={{ fontSize: 12, color: BRAND.text }} iconType="circle" />
+          <Legend wrapperStyle={LEGEND_STYLE} iconType="square" iconSize={8} />
           <Bar dataKey="income" name="Income" fill={CHART_COLORS.income} radius={BAR_RADIUS} maxBarSize={28} />
           <Bar dataKey="expense" name="Expense" fill={CHART_COLORS.expense} radius={BAR_RADIUS} maxBarSize={28} />
         </BarChart>

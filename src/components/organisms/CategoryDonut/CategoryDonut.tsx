@@ -3,56 +3,44 @@
 import { Grid } from 'antd';
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
 
-import type { CategoryBreakdown } from '@/domain/finance/types';
 import { CategoryLegendItem } from '@/components/molecules/CategoryLegendItem';
 import { ChartCard } from '@/components/molecules/ChartCard';
+import type { CategoryBreakdown } from '@/domain/finance/types';
 import { renderTooltip } from '@/lib/chart/CustomTooltip';
 import { DONUT_PROPS } from '@/lib/chart/chartTheme';
 import { useChartFormatters } from '@/lib/chart/useChartFormatters';
-import { BRAND } from '@/lib/theme/palette';
 
 export interface CategoryDonutProps {
   /** Expense breakdown for the active period window. */
   breakdown: CategoryBreakdown;
 }
 
+/** Plot sizes for the ring, resolved per breakpoint without touching the card. */
+const PLOT_SIZE = { desktop: 210, mobile: 200 } as const;
+
 /**
- * Expense donut with a centered total and a share legend list.
- * The chart owns an inner ResponsiveContainer so it always fills its column,
- * and the legend is a bounded scrollable region so 10 categories never clip.
+ * Expense donut with the period total in its centre and a share legend beside it.
+ *
+ * The ring and the legend sit in one row on desktop and stack on mobile; the legend
+ * scrolls inside a bounded region so ten categories never push the card open. No
+ * fixed card height is imposed — the content decides it.
  */
 export function CategoryDonut({ breakdown }: CategoryDonutProps) {
   const screens = Grid.useBreakpoint();
-  const isDesktop = screens.md === true;
-  const donutHeight = isDesktop ? 260 : 220;
+  // SSR-safe default: assume desktop until breakpoints resolve (see REL-001).
+  const isDesktop = screens.md !== false;
+  const size = isDesktop ? PLOT_SIZE.desktop : PLOT_SIZE.mobile;
   const { format: formatBound } = useChartFormatters();
   const total = breakdown.reduce((sum, item) => sum + item.amount, 0);
 
   return (
     <ChartCard
-      title="Where Money Goes"
+      title="Where money goes"
       subtitle="Expenses by category"
-      height={isDesktop ? donutHeight : undefined as unknown as number}
+      ariaLabel={`Expense breakdown by category, total ${formatBound(total, 0)}`}
     >
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: isDesktop ? 'row' : 'column',
-          alignItems: isDesktop ? 'center' : 'stretch',
-          gap: 16,
-          width: '100%',
-        }}
-      >
-        <div
-          role="img"
-          aria-label={`Expense breakdown by category, total ${formatBound(total, 0)}`}
-          style={{
-            position: 'relative',
-            width: isDesktop ? 210 : '100%',
-            height: donutHeight,
-            flexShrink: 0,
-          }}
-        >
+      <div className={`ff-donut${isDesktop ? '' : ' ff-donut-stacked'}`}>
+        <div className="ff-donut-plot" style={{ width: size, height: size }}>
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
               <Pie data={breakdown} dataKey="amount" nameKey="category" {...DONUT_PROPS}>
@@ -63,40 +51,17 @@ export function CategoryDonut({ breakdown }: CategoryDonutProps) {
               <Tooltip content={renderTooltip} />
             </PieChart>
           </ResponsiveContainer>
-          <div
-            style={{
-              position: 'absolute',
-              inset: 0,
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              pointerEvents: 'none',
-            }}
-          >
-            <span style={{ fontSize: 11, color: BRAND.textMuted }}>Total spent</span>
-            <span
-              style={{
-                fontSize: 18,
-                fontWeight: 700,
-                color: BRAND.ink,
-                fontVariantNumeric: 'tabular-nums',
-              }}
-            >
-              {formatBound(total, 0)}
-            </span>
+          <div className="ff-donut-total">
+            <span className="ff-donut-total-label">Total spent</span>
+            <span className="ff-donut-total-value">{formatBound(total, 0)}</span>
           </div>
         </div>
 
         <div
-          style={{
-            flex: 1,
-            minWidth: 0,
-            width: '100%',
-            maxHeight: isDesktop ? donutHeight : 'none',
-            overflowY: isDesktop ? 'auto' : 'visible',
-            paddingRight: isDesktop ? 4 : 0,
-          }}
+          role="group"
+          aria-label="Expense category legend"
+          tabIndex={0}
+          className={`ff-donut-legend${isDesktop ? ' ff-donut-legend-scroll' : ''}`}
         >
           {breakdown.map((item) => (
             <CategoryLegendItem

@@ -1,69 +1,96 @@
 'use client';
 
-import { Card, Statistic } from 'antd';
-
-import { DeltaTag } from '@/components/atoms/DeltaTag';
-import { BRAND } from '@/lib/theme/palette';
+import { useFinance } from '@/state/finance/FinanceContext';
 import type { KpiCardProps } from './KpiCard.types';
 
-const chipStyle = (accent: string): React.CSSProperties => ({
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  width: 40,
-  height: 40,
-  borderRadius: 12,
-  background: `${accent}1A`,
-  color: accent,
-  fontSize: 18,
-});
+const FLAT_EPSILON = 0.0005;
+const PERCENT = 100;
 
-/** KPI tile: label + icon chip, big Statistic value, semantic DeltaTag, optional footer. */
+interface DeltaView {
+  className: string;
+  arrow: string;
+  label: string;
+}
+
+/**
+ * Turns a signed ratio into the printed delta: arrow, colour and value.
+ *
+ * A relative change reads as a percentage; a change between two rates reads as
+ * points, because "savings rate +2.0%" would be ambiguous about its own base.
+ */
+function describeDelta(delta: number, upIsGood: boolean, unit: 'percent' | 'points'): DeltaView {
+  const flat = Math.abs(delta) < FLAT_EPSILON;
+  const improving = delta > 0 === upIsGood;
+  const className = flat ? 'ff-delta ff-delta-flat' : improving ? 'ff-delta ff-delta-up' : 'ff-delta ff-delta-down';
+  const arrow = flat ? '–' : delta > 0 ? '▲' : '▼';
+  const sign = delta > 0 ? '+' : delta < 0 ? '−' : '';
+  const magnitude = `${sign}${Math.abs(delta * PERCENT).toFixed(1)}`;
+  return { className, arrow, label: unit === 'points' ? `${magnitude} pts` : `${magnitude}%` };
+}
+
+/**
+ * One field of a statement band: small-caps label, serif figure, and the movement
+ * that produced it.
+ *
+ * The field draws no card of its own — the band around it owns the surface, the
+ * hairlines and the radius — so four metrics read as one line of a document
+ * instead of four competing tiles. There is no icon chip and no progress dial: an
+ * icon that repeats the label is decoration, and the only measure a money figure
+ * needs is a thin rule under it.
+ */
 export function KpiCard({
   title,
   value,
   format = 'currency',
   decimals = 2,
-  icon,
-  accent,
   delta,
   upIsGood = true,
+  deltaUnit = 'percent',
+  deltaNote = 'vs prior month',
+  measure,
+  measureLabel,
   footer,
 }: KpiCardProps) {
+  const { formatCurrency } = useFinance();
+  const isPercent = format === 'percent';
+
+  const figure = isPercent
+    ? `${value > 0 ? '+' : value < 0 ? '−' : ''}${Math.abs(value * PERCENT).toFixed(1)}%`
+    : formatCurrency(value, decimals);
+
+  const deltaView = delta === undefined ? null : describeDelta(delta, upIsGood, deltaUnit);
+  const measureWidth = measure === undefined ? null : `${Math.max(0, Math.min(1, measure)) * PERCENT}%`;
+
   return (
-    <Card variant="outlined" styles={{ body: { padding: 24, height: '100%' } }}>
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'flex-start',
-          justifyContent: 'space-between',
-          gap: 12,
-        }}
-      >
-        <span style={{ fontSize: 13, fontWeight: 500, color: BRAND.text }}>{title}</span>
-        <span aria-hidden="true" style={chipStyle(accent)}>
-          {icon}
-        </span>
-      </div>
+    <div className="ff-band-field">
+      <p className="ff-label">
+        <span>{title}</span>
+      </p>
 
-      <Statistic
-        value={format === 'percent' ? Math.round(value * 1000) / 10 : value}
-        precision={format === 'percent' ? 1 : decimals}
-        prefix={format === 'percent' ? undefined : '$'}
-        suffix={format === 'percent' ? '%' : undefined}
-        valueStyle={{ fontWeight: 700, color: BRAND.ink }}
-      />
+      <p className="ff-figure">{figure}</p>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 4 }}>
-        {delta !== undefined ? (
-          <>
-            <DeltaTag delta={delta} upIsGood={upIsGood} />
-            <span style={{ fontSize: 12, color: BRAND.text }}>vs prior month</span>
-          </>
-        ) : null}
-      </div>
+      {deltaView ? (
+        <p className={deltaView.className}>
+          <span aria-hidden="true">{deltaView.arrow}</span>
+          {deltaView.label}
+          <span className="ff-note">{deltaNote}</span>
+        </p>
+      ) : null}
 
-      {footer ? <div style={{ marginTop: 12 }}>{footer}</div> : null}
-    </Card>
+      {measureWidth !== null ? (
+        <>
+          <span
+            className="ff-measure"
+            role="img"
+            aria-label={measureLabel ?? `${Math.round((measure ?? 0) * PERCENT)} percent`}
+          >
+            <span className="ff-measure-fill" style={{ width: measureWidth }} />
+          </span>
+          {measureLabel ? <p className="ff-note">{measureLabel}</p> : null}
+        </>
+      ) : null}
+
+      {footer ? <p className="ff-note">{footer}</p> : null}
+    </div>
   );
 }

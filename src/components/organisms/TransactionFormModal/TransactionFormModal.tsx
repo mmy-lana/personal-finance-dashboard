@@ -94,7 +94,6 @@ export function TransactionFormModal({
 
   const shellProps = {
     open,
-    onClose: handleClose,
     destroyOnHidden: true,
     title,
   } as const;
@@ -103,6 +102,7 @@ export function TransactionFormModal({
     return (
       <Drawer
         {...shellProps}
+        onClose={handleClose}
         placement="right"
         height="100vh"
         width="min(380px, 92vw)"
@@ -120,7 +120,7 @@ export function TransactionFormModal({
   }
 
   return (
-    <Modal {...shellProps} width={480} centered footer={null}>
+    <Modal {...shellProps} onCancel={handleClose} width={480} centered footer={null}>
       <TransactionForm
         form={form}
         onFinish={handleFinish}

@@ -3,6 +3,7 @@
 import dayjs, { type Dayjs } from 'dayjs';
 import { useMemo, useState } from 'react';
 
+import { PageHeader } from '@/components/atoms/PageHeader';
 import { DateRangeFilter } from '@/components/molecules/DateRangeFilter';
 import { ReportsSummary } from '@/components/organisms/ReportsSummary';
 import {
@@ -42,21 +43,34 @@ export function ReportsPage() {
   const view = useMemo(() => {
     const scoped = filterTransactionsByDateRange(transactions, activeRange);
     const summaries = computeMonthlySummaries(scoped);
+    const scopedMonths = new Set(summaries.map((s) => s.month));
+    // Balance is cumulative over the full history: derive the trend from every
+    // month and keep only the scoped ones, so a scoped range shows the true
+    // running balance instead of restarting at the global starting balance.
+    const balanceTrend = computeBalanceTrend(
+      computeMonthlySummaries(transactions),
+      startingBalance,
+    ).filter((point) => scopedMonths.has(point.month));
     return {
       summaries,
       expenseBreakdown: computeCategoryBreakdown(scoped, 'expense'),
-      balanceTrend: computeBalanceTrend(summaries, startingBalance),
+      balanceTrend,
     };
   }, [transactions, activeRange, startingBalance]);
 
   const headerActions = useMemo(() => <DateRangeFilter value={range} onChange={setRange} />, [range]);
   useHeaderActions(headerActions);
 
+  const meta = `${activeRange[0].format('D MMM YYYY')} – ${activeRange[1].format('D MMM YYYY')} · ${view.summaries.length} months in view`;
+
   return (
-    <ReportsSummary
-      summaries={view.summaries}
-      expenseBreakdown={view.expenseBreakdown}
-      balanceTrend={view.balanceTrend}
-    />
+    <div className="ff-stack">
+      <PageHeader eyebrow="Analysis" title="Reports" meta={meta} />
+      <ReportsSummary
+        summaries={view.summaries}
+        expenseBreakdown={view.expenseBreakdown}
+        balanceTrend={view.balanceTrend}
+      />
+    </div>
   );
 }

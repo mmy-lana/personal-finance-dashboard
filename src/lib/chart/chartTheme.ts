@@ -3,8 +3,8 @@ import type { SVGProps } from 'react';
 import { BRAND } from '@/lib/theme/palette';
 
 /**
- * Recharts styling mapped onto the FinFlow brand tokens.
- * Keeps every organism's chart markup visually consistent.
+ * Recharts styling mapped onto the statement tokens, so every plot in the app
+ * shares one grid, one tick weight and one pair of series colours.
  */
 
 export const CHART_COLORS = {
@@ -12,9 +12,10 @@ export const CHART_COLORS = {
   expense: BRAND.danger,
 } as const;
 
+/** Hairline grid: horizontal rules only, no dashes, no vertical noise. */
 export const GRID_PROPS = {
-  stroke: '#EEF2F7',
-  strokeDasharray: '3 6',
+  stroke: BRAND.border,
+  strokeDasharray: '0',
   vertical: false,
 } as const;
 
@@ -26,16 +27,16 @@ export const AXIS_TICK_STYLE: Pick<SVGProps<SVGTextElement>, 'fill' | 'fontSize'
 
 export const AREA_GRADIENT = {
   id: 'finflowBalanceGradient',
-  from: 'rgba(11, 95, 255, 0.28)',
-  to: 'rgba(11, 95, 255, 0.02)',
+  from: 'rgba(15, 107, 87, 0.22)',
+  to: 'rgba(15, 107, 87, 0.02)',
 } as const;
 
-export const BAR_RADIUS: [number, number, number, number] = [6, 6, 0, 0];
+export const BAR_RADIUS: [number, number, number, number] = [2, 2, 0, 0];
 
 export const DONUT_PROPS = {
-  innerRadius: '62%',
-  outerRadius: '90%',
-  paddingAngle: 2,
+  innerRadius: '64%',
+  outerRadius: '88%',
+  paddingAngle: 1,
   strokeWidth: 0,
 } as const;
 
@@ -60,7 +61,7 @@ export interface AxisTickProps {
 /**
  * Shared X-axis tick strategy for the monthly charts.
  * Desktop shows all months (recharts thins only on real overlap); below `md`
- * with more than 6 points the labels rotate -25° to stay readable.
+ * with more than six points the labels rotate -25° to stay readable.
  */
 export function buildAxisTickProps(dataLength: number, isDesktop: boolean): AxisTickProps {
   const angled = !isDesktop && dataLength > 6;

@@ -4,6 +4,7 @@ import { DatePicker, Empty } from 'antd';
 import dayjs from 'dayjs';
 import { useMemo, useState } from 'react';
 
+import { PageHeader } from '@/components/atoms/PageHeader';
 import { BudgetsOverview } from '@/components/organisms/BudgetsOverview';
 import { computeBudgetVsActual } from '@/domain/finance/selectors';
 import { formatMonthLong } from '@/lib/format/formatMonth';
@@ -47,9 +48,18 @@ export function BudgetsPage() {
   }, [latestMonth, month]);
   useHeaderActions(headerActions);
 
-  if (!latestMonth) {
-    return <Empty description="No transactions available to budget against" />;
-  }
-
-  return <BudgetsOverview monthLabel={formatMonthLong(month)} items={items} />;
+  return (
+    <div className="ff-stack">
+      <PageHeader
+        eyebrow="Plan"
+        title="Budgets"
+        meta={`Month against plan, category by category${latestMonth ? ` · ${formatMonthLong(month)}` : ''}`}
+      />
+      {!latestMonth ? (
+        <Empty description="No transactions available to budget against" />
+      ) : (
+        <BudgetsOverview monthLabel={formatMonthLong(month)} items={items} />
+      )}
+    </div>
+  );
 }

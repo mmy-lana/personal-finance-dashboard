@@ -1,59 +1,23 @@
-import { WalletFilled } from '@ant-design/icons';
-
-import { BRAND } from '@/lib/theme';
-
 export interface BrandLogoProps {
-  /** Shows the "FinFlow" wordmark next to the mark. */
+  /** Hides the wordmark, leaving the stamped monogram (collapsed rail, drawers). */
   withWordmark?: boolean;
-  /** Pixel size of the logo mark. */
-  size?: number;
 }
 
-const LOGO_MARK_GRADIENT = `linear-gradient(135deg, ${BRAND.primary} 0%, #3B82F6 55%, ${BRAND.accent} 100%)`;
-
-/** FinFlow brand mark + optional wordmark. Pure presentational atom. */
-export function BrandLogo({ withWordmark = true, size = 36 }: BrandLogoProps) {
+/**
+ * FinFlow brand lockup: a stamped monogram and a serif wordmark.
+ *
+ * The mark is a printed stamp rather than a gradient app icon — one ink, one
+ * letter, square corners — and both parts take their size from the type scale, so
+ * the lockup adds no steps to it. Colours come from CSS classes, so the same
+ * component reads correctly on the light header and inside the ink rail.
+ */
+export function BrandLogo({ withWordmark = true }: BrandLogoProps) {
   return (
-    <div
-      style={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: 10,
-        minWidth: 0,
-      }}
-    >
-      <span
-        aria-hidden="true"
-        style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          width: size,
-          height: size,
-          borderRadius: Math.round(size * 0.31),
-          background: LOGO_MARK_GRADIENT,
-          boxShadow: '0 4px 12px rgba(11, 95, 255, 0.28)',
-          flexShrink: 0,
-        }}
-      >
-        <WalletFilled style={{ color: '#FFFFFF', fontSize: size * 0.52 }} />
+    <span className="ff-brand">
+      <span aria-hidden="true" className="ff-brand-mark">
+        F
       </span>
-      {withWordmark ? (
-        <span
-          style={{
-            fontFamily: 'inherit',
-            fontSize: Math.round(size * 0.53),
-            fontWeight: 700,
-            letterSpacing: '-0.02em',
-            color: BRAND.ink,
-            whiteSpace: 'nowrap',
-            lineHeight: 1,
-          }}
-        >
-          Fin
-          <span style={{ color: BRAND.primary }}>Flow</span>
-        </span>
-      ) : null}
-    </div>
+      {withWordmark ? <span className="ff-brand-word">FinFlow</span> : null}
+    </span>
   );
 }

@@ -1,3 +1,11 @@
 allowBuilds:
   sharp: false
   unrs-resolver: false
+
+# Pin @ant-design/cssinjs to the antd-compatible 1.x line so
+# @ant-design/nextjs-registry and antd share ONE cssinjs module instance
+# (context/cache). With the split 2.x/1.x tree the registry's SSR style
+# extraction silently saw an empty cache and antd styles were only injected
+# client-side, causing the REL-001 hydration layout shift.
+overrides:
+  "@ant-design/cssinjs": "^1.23.0"

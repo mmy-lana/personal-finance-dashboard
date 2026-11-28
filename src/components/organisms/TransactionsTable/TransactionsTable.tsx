@@ -1,8 +1,8 @@
 'use client';
 
 import { FilterOutlined, SearchOutlined, DownloadOutlined, ClearOutlined } from '@ant-design/icons';
-import { Badge, Button, Card, Flex, Grid, Input, Popover, Segmented, Select, Space, Table, Tag } from 'antd';
-import { useMemo, useState } from 'react';
+import { Badge, Button, Flex, Grid, Input, Popover, Segmented, Select, Space, Table, Tag } from 'antd';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ColumnsType } from 'antd/es/table';
 
 import type { Transaction, TxnStatus, TxnType } from '@/domain/finance/types';
@@ -10,7 +10,7 @@ import { EXPENSE_CATEGORIES } from '@/domain/finance/constants/categories';
 import { ACCOUNTS } from '@/domain/finance/constants/currency';
 import { filterTransactions } from '@/domain/finance/selectors';
 import { exportTransactionsCsv } from '@/lib/csv/exportTransactionsCsv';
-import { BRAND } from '@/lib/theme/palette';
+import { DocumentCard } from '@/components/molecules/DocumentCard';
 import { buildTransactionColumns } from './TransactionsTable.columns';
 
 export type TransactionsTableVariant = 'summary' | 'full';
@@ -86,9 +86,23 @@ function TransactionsTableView({
 }: TableViewProps) {
   const [current, setCurrent] = useState(1);
   const [size, setSize] = useState(pageSize);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+
+  // antd owns the horizontal-scroll container (.ant-table-content) as internal
+  // DOM; make it keyboard-focusable with an accessible name so keyboard users
+  // can scroll clipped columns (WCAG 2.1.1; axe scrollable-region-focusable).
+  useEffect(() => {
+    const scroller = wrapperRef.current?.querySelector('.ant-table-content');
+    if (scroller) {
+      scroller.setAttribute('tabindex', '0');
+      scroller.setAttribute('role', 'region');
+      scroller.setAttribute('aria-label', `${ariaLabel} (scrollable table region)`);
+    }
+  });
 
   return (
-    <Table<Transaction>
+    <div ref={wrapperRef}>
+      <Table<Transaction>
       rowKey="id"
       size="middle"
       columns={columns}
@@ -111,7 +125,8 @@ function TransactionsTableView({
           : false
       }
       scroll={{ x: scrollX }}
-    />
+      />
+    </div>
   );
 }
 
@@ -129,10 +144,12 @@ export function TransactionsTable({
   pageSize,
 }: TransactionsTableProps) {
   const screens = Grid.useBreakpoint();
-  const isDesktop = screens.md === true;
+  // SSR-safe defaults: assume the wide layout until breakpoints resolve so the
+  // server HTML matches the desktop render (no post-hydration column reflow).
+  const isDesktop = screens.md !== false;
   const isFull = variant === 'full';
-  const showAccount = screens.lg === true;
-  const showType = screens.sm === true;
+  const showAccount = screens.lg !== false;
+  const showType = screens.sm !== false;
 
   const defaultPageSize = pageSize ?? (isFull ? 25 : 10);
 
@@ -260,7 +277,7 @@ export function TransactionsTable({
     <Flex gap={8} wrap="wrap" justify="space-between" align="center" style={{ marginBottom: 12 }}>
       <Input
         allowClear
-        prefix={<SearchOutlined style={{ color: BRAND.textMuted }} />}
+        prefix={<SearchOutlined className="ff-input-icon" />}
         placeholder="Search description"
         aria-label="Search transactions by description"
         value={filters.search}
@@ -300,21 +317,16 @@ export function TransactionsTable({
   );
 
   return (
-    <Card
-      variant="outlined"
-      title={isFull ? 'All Transactions' : 'Recent Transactions'}
+    <DocumentCard
+      title={isFull ? 'All transactions' : 'Recent entries'}
       extra={
-        isFull ? (
-          <span style={{ fontSize: 13, color: BRAND.text }}>
-            {filtered.length} of {transactions.length}
-          </span>
-        ) : (
-          <span style={{ fontSize: 13, color: BRAND.text }}>
-            Showing latest {Math.min(transactions.length, defaultPageSize)}
-          </span>
-        )
+        <span className="ff-card-aside">
+          {isFull
+            ? `${filtered.length} of ${transactions.length}`
+            : `Latest ${Math.min(transactions.length, defaultPageSize)}`}
+        </span>
       }
-      styles={{ body: { paddingTop: isFull ? 16 : 4 } }}
+      bodyPaddingTop={isFull ? 16 : 4}
     >
       {toolbar}
       <TransactionsTableView
@@ -326,6 +338,6 @@ export function TransactionsTable({
         scrollX={(showAccount && isFull ? 880 : showType ? 720 : 620) + (isFull ? 96 : 0)}
         ariaLabel={isFull ? 'All transactions' : 'Recent transactions'}
       />
-    </Card>
+    </DocumentCard>
   );
 }

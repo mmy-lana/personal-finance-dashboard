@@ -1,52 +1,37 @@
 'use client';
 
-import { Card } from 'antd';
 import type { ReactElement, ReactNode } from 'react';
-import { BRAND } from '@/lib/theme/palette';
+
+import { DocumentCard } from '@/components/molecules/DocumentCard';
 
 export interface ChartCardProps {
   title: string;
   subtitle?: string;
-  /** Right-aligned header controls (filters, toggles). */
+  /** Right-aligned header controls (toggles, filters). */
   toolbar?: ReactNode;
-  /** Pixel height of the chart container slot. */
-  height: number;
+  /** Fixed plot height in px; omit when the chart manages its own height. */
+  height?: number;
   /** Accessible name for the chart graphic; defaults to the card title. */
   ariaLabel?: string;
   /** A single recharts chart element rendered inside ResponsiveContainer. */
   children: ReactElement;
 }
 
-/** Card shell for charts: branded header, toolbar slot, responsive chart slot. */
-export function ChartCard({
-  title,
-  subtitle,
-  toolbar,
-  height,
-  ariaLabel,
-  children,
-}: ChartCardProps) {
+/**
+ * Card shell for a chart: the shared document chrome, the plot area, and an
+ * accessible name on the graphic so a screen reader announces what is drawn
+ * rather than reading out the axis ticks.
+ */
+export function ChartCard({ title, subtitle, toolbar, height, ariaLabel, children }: ChartCardProps) {
   return (
-    <Card
-      variant="outlined"
-      title={
-        <div>
-          <div style={{ fontWeight: 600, color: BRAND.ink }}>{title}</div>
-          {subtitle ? (
-            <div style={{ fontSize: 13, fontWeight: 400, color: BRAND.text }}>{subtitle}</div>
-          ) : null}
-        </div>
-      }
-      extra={toolbar}
-      styles={{ body: { paddingTop: 8 } }}
-    >
+    <DocumentCard title={title} subtitle={subtitle} extra={toolbar}>
       <div
         role="img"
         aria-label={ariaLabel ?? title}
-        style={{ width: '100%', minHeight: height, height: height ?? 'auto' }}
+        style={{ width: '100%', ...(height === undefined ? null : { height }) }}
       >
         {children}
       </div>
-    </Card>
+    </DocumentCard>
   );
 }

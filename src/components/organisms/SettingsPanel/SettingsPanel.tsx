@@ -1,32 +1,34 @@
 'use client';
 
-import { UserOutlined } from '@ant-design/icons';
-import { App, Avatar, Button, Card, Col, InputNumber, Row, Select, Space, Typography } from 'antd';
+import { App, Button, Col, InputNumber, Row, Select, Space, Typography } from 'antd';
 import { useState } from 'react';
 
+import { DocumentCard } from '@/components/molecules/DocumentCard';
 import type { CurrencyCode } from '@/domain/finance/constants/currencies';
 import { CURRENCIES } from '@/domain/finance/constants/currencies';
 import { USER_PROFILE } from '@/lib/profile';
 import { useFinance } from '@/state/finance/FinanceContext';
-import { BRAND } from '@/lib/theme/palette';
 
 const { Text } = Typography;
 
-const CARD_BODY_STYLE = { paddingTop: 16 } as const;
-
-function sectionTitleStyle(): React.CSSProperties {
-  return { fontWeight: 600, color: BRAND.ink };
+function initials(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part.charAt(0).toUpperCase())
+    .join('');
 }
 
-/** `/settings` panels: currency, starting balance, profile and data reset. */
+/**
+ * `/settings` panels: currency, starting balance, profile and data reset.
+ *
+ * Fields are grouped in two columns of document cards; every control is labelled
+ * (`aria-label`, not placeholder text) and every explanation is a caption in the
+ * same 12px step used everywhere else.
+ */
 export function SettingsPanel() {
-  const {
-    currency,
-    setCurrency,
-    startingBalance,
-    setStartingBalance,
-    resetToMock,
-  } = useFinance();
+  const { currency, setCurrency, startingBalance, setStartingBalance, resetToMock } = useFinance();
   const { modal, message } = App.useApp();
   const [balanceDraft, setBalanceDraft] = useState<number>(startingBalance);
 
@@ -53,9 +55,9 @@ export function SettingsPanel() {
   const symbol = CURRENCIES[currency].symbol;
 
   return (
-    <Row gutter={[24, 24]}>
+    <Row gutter={[16, 16]}>
       <Col xs={24} lg={12}>
-        <Card variant="outlined" title={<span style={sectionTitleStyle()}>Display Currency</span>} styles={{ body: CARD_BODY_STYLE }}>
+        <DocumentCard title="Display currency" bodyPaddingTop={12}>
           <Space direction="vertical" size={8} style={{ width: '100%' }}>
             <Select<CurrencyCode>
               aria-label="Display currency"
@@ -64,15 +66,15 @@ export function SettingsPanel() {
               onChange={setCurrency}
               style={{ width: 280, maxWidth: '100%' }}
             />
-            <Text type="secondary" style={{ fontSize: 12.5 }}>
+            <Text className="ff-caption">
               Reformats every amount across the dashboard instantly (JPY shows no decimals).
             </Text>
           </Space>
-        </Card>
+        </DocumentCard>
       </Col>
 
       <Col xs={24} lg={12}>
-        <Card variant="outlined" title={<span style={sectionTitleStyle()}>Starting Balance</span>} styles={{ body: CARD_BODY_STYLE }}>
+        <DocumentCard title="Starting balance" bodyPaddingTop={12}>
           <Space direction="vertical" size={8} style={{ width: '100%' }}>
             <InputNumber
               aria-label="Starting balance"
@@ -84,48 +86,46 @@ export function SettingsPanel() {
               onChange={(value) => setBalanceDraft(typeof value === 'number' ? value : 0)}
               onBlur={() => setStartingBalance(balanceDraft)}
               onPressEnter={() => setStartingBalance(balanceDraft)}
+              inputMode="decimal"
+              autoComplete="off"
               style={{ width: 220 }}
             />
-            <Text type="secondary" style={{ fontSize: 12.5 }}>
-              Seeds the Balance Trend chart before the first known month.
+            <Text className="ff-caption">
+              Seeds the balance trend before the first known month.
             </Text>
           </Space>
-        </Card>
+        </DocumentCard>
       </Col>
 
       <Col xs={24} lg={12}>
-        <Card variant="outlined" title={<span style={sectionTitleStyle()}>Profile</span>} styles={{ body: CARD_BODY_STYLE }}>
-          <Space size={14} align="center">
-            <Avatar
-              size={48}
-              icon={<UserOutlined />}
-              style={{ background: `linear-gradient(135deg, ${BRAND.primary}, ${BRAND.accent})` }}
-            />
-            <div>
-              <div style={{ fontWeight: 600, color: BRAND.ink }}>{USER_PROFILE.name}</div>
-              <Text type="secondary" style={{ fontSize: 12.5 }}>
-                {USER_PROFILE.subtitle}
-              </Text>
-              <div style={{ marginTop: 2, fontSize: 12.5, color: BRAND.text }}>
+        <DocumentCard title="Profile" bodyPaddingTop={12}>
+          <div className="ff-profile">
+            <span className="ff-profile-mark" aria-hidden="true">
+              {initials(USER_PROFILE.name)}
+            </span>
+            <div className="ff-profile-text">
+              <p className="ff-profile-name">{USER_PROFILE.name}</p>
+              <p className="ff-caption">{USER_PROFILE.subtitle}</p>
+              <p className="ff-caption">
                 Displaying in {CURRENCIES[currency].label} ({symbol})
-              </div>
+              </p>
             </div>
-          </Space>
-        </Card>
+          </div>
+        </DocumentCard>
       </Col>
 
       <Col xs={24} lg={12}>
-        <Card variant="outlined" title={<span style={sectionTitleStyle()}>Data</span>} styles={{ body: CARD_BODY_STYLE }}>
+        <DocumentCard title="Data" bodyPaddingTop={12}>
           <Space direction="vertical" size={12}>
-            <Text type="secondary" style={{ fontSize: 12.5 }}>
-              Changes persist locally in this browser. Resetting discards every edit
-              (transactions, budgets, balance) and restores the demo dataset.
+            <Text className="ff-caption">
+              Changes persist in this browser. Resetting discards every edit — transactions,
+              budgets and the starting balance — and restores the demo dataset.
             </Text>
             <Button danger onClick={handleReset}>
               Reset demo data
             </Button>
           </Space>
-        </Card>
+        </DocumentCard>
       </Col>
     </Row>
   );

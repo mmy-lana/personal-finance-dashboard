@@ -44,18 +44,14 @@ export function buildTransactionColumns(
       dataIndex: 'date',
       key: 'date',
       width: 96,
-      render: (date: string) => (
-        <span style={{ color: BRAND.text }}>{dayjs(date).format('MMM D')}</span>
-      ),
+      render: (date: string) => <span className="ff-cell-quiet">{dayjs(date).format('MMM D')}</span>,
     },
     {
       title: 'Description',
       dataIndex: 'description',
       key: 'description',
       ellipsis: true,
-      render: (description: string) => (
-        <span style={{ fontWeight: 500, color: BRAND.inkSoft }}>{description}</span>
-      ),
+      render: (description: string) => <span className="ff-cell-primary">{description}</span>,
     },
     {
       title: 'Category',
@@ -63,18 +59,11 @@ export function buildTransactionColumns(
       key: 'category',
       width: 148,
       render: (category: string) => (
-        <span
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 6,
-            fontSize: 13,
-            color: BRAND.inkSoft,
-          }}
-        >
+        <span className="ff-cell-category">
           <span
             aria-hidden="true"
-            style={{ width: 8, height: 8, borderRadius: 4, background: getCategoryColor(category) }}
+            className="ff-legend-swatch"
+            style={{ background: getCategoryColor(category) }}
           />
           {category}
         </span>
@@ -88,9 +77,7 @@ export function buildTransactionColumns(
       dataIndex: 'account',
       key: 'account',
       width: 116,
-      render: (account: string) => (
-        <span style={{ color: BRAND.text }}>{account}</span>
-      ),
+      render: (account: string) => <span className="ff-cell-quiet">{account}</span>,
     });
   }
 
@@ -100,11 +87,7 @@ export function buildTransactionColumns(
       dataIndex: 'type',
       key: 'type',
       width: 92,
-      render: (type: TxnType) => (
-        <span style={{ fontSize: 12, fontWeight: 600, color: BRAND.text }}>
-          {TYPE_LABEL[type]}
-        </span>
-      ),
+      render: (type: TxnType) => <span className="ff-cell-label">{TYPE_LABEL[type]}</span>,
     });
   }
 
@@ -128,20 +111,11 @@ export function buildTransactionColumns(
     key: 'status',
     width: 110,
     render: (status: TxnStatus) => (
-      <span
-        style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: 6,
-          fontSize: 12.5,
-          textTransform: 'capitalize',
-          color: STATUS_COLOR[status],
-          fontWeight: 600,
-        }}
-      >
+      <span className="ff-status">
         <span
           aria-hidden="true"
-          style={{ width: 7, height: 7, borderRadius: 4, background: 'currentColor' }}
+          className="ff-status-dot"
+          style={{ background: STATUS_COLOR[status] }}
         />
         {status}
       </span>
@@ -150,7 +124,7 @@ export function buildTransactionColumns(
 
   if (options.onEdit || options.onDelete) {
     columns.push({
-      title: '',
+      title: <span className="ff-sr-only">Actions</span>,
       key: 'actions',
       fixed: 'right',
       align: 'right',

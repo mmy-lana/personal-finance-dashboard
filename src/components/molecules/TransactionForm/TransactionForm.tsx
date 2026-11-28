@@ -11,7 +11,6 @@ import {
 import { ACCOUNTS } from '@/domain/finance/constants/currency';
 import { CURRENCIES } from '@/domain/finance/constants/currencies';
 import { useFinance } from '@/state/finance/FinanceContext';
-import { BRAND } from '@/lib/theme/palette';
 import type { TransactionFormValues } from './TransactionForm.types';
 
 export interface TransactionFormProps {
@@ -98,7 +97,12 @@ export function TransactionForm({
               { max: 80, message: 'Description is limited to 80 characters' },
             ]}
           >
-            <Input maxLength={80} placeholder="e.g. Freshmart weekly shop" />
+            <Input
+              maxLength={80}
+              placeholder="e.g. Freshmart weekly shop"
+              autoComplete="off"
+              spellCheck={false}
+            />
           </Form.Item>
         </Col>
 
@@ -140,6 +144,9 @@ export function TransactionForm({
               precision={2}
               prefix={currencySymbol}
               placeholder="0.00"
+              inputMode="decimal"
+              autoComplete="off"
+              aria-label={`Amount in ${currencySymbol}`}
             />
           </Form.Item>
         </Col>
@@ -161,15 +168,7 @@ export function TransactionForm({
         </Col>
       </Row>
 
-      <Space
-        size={8}
-        style={{
-          display: 'flex',
-          justifyContent: 'flex-end',
-          paddingTop: 4,
-          borderTop: `1px solid ${BRAND.border}`,
-        }}
-      >
+      <Space size={8} className="ff-form-actions">
         <Button onClick={onCancel}>Cancel</Button>
         <Button type="primary" onClick={onSubmit}>
           {submitLabel}

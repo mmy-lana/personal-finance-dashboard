@@ -1,48 +1,36 @@
 'use client';
 
 import { useFinance } from '@/state/finance/FinanceContext';
-import { BRAND } from '@/lib/theme/palette';
 
 type Tone = 'default' | 'positive' | 'negative' | 'muted';
+type Size = 'sm' | 'md' | 'lg';
 
 export interface CurrencyTextProps {
   value: number;
   decimals?: number;
-  /** Font size in px. */
-  size?: number;
-  /** CSS font-weight. */
-  weight?: number;
+  /** Type step: sm 12px, md 13px, lg 16px. */
+  size?: Size;
   tone?: Tone;
+  /** Prints the figure at the strong weight (row totals, not prose). */
+  strong?: boolean;
 }
 
-const TONE_COLORS: Record<Tone, string> = {
-  default: BRAND.ink,
-  positive: BRAND.accent,
-  negative: BRAND.danger,
-  muted: BRAND.text,
-};
-
-/** Formatted currency span with tabular numerals; bound to the active currency. */
+/**
+ * A money figure bound to the active currency.
+ *
+ * Sizes come from the type scale rather than raw pixels, and the tone is semantic
+ * — `positive` is money in, `negative` is money out — so a figure never carries a
+ * literal colour from a call site.
+ */
 export function CurrencyText({
   value,
   decimals,
-  size = 14,
-  weight = 600,
+  size = 'md',
   tone = 'default',
+  strong = false,
 }: CurrencyTextProps) {
   const { formatCurrency: formatBound } = useFinance();
+  const className = `ff-amount ff-amount-${size} ff-tone-${tone}${strong ? ' ff-amount-strong' : ''}`;
 
-  return (
-    <span
-      style={{
-        color: TONE_COLORS[tone],
-        fontSize: size,
-        fontWeight: weight,
-        fontVariantNumeric: 'tabular-nums',
-        whiteSpace: 'nowrap',
-      }}
-    >
-      {formatBound(value, decimals)}
-    </span>
-  );
+  return <span className={className}>{formatBound(value, decimals)}</span>;
 }

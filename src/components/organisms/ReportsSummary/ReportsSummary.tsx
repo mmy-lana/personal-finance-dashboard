@@ -1,18 +1,17 @@
 'use client';
 
-import { Card, Col, Empty, Flex, Row, Table } from 'antd';
+import { Empty, Table } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
+import { useEffect, useRef } from 'react';
 
+import { CurrencyText } from '@/components/atoms/CurrencyText';
+import { DocumentCard } from '@/components/molecules/DocumentCard';
 import { BalanceTrendChart } from '@/components/organisms/BalanceTrendChart';
 import { CategoryDonut } from '@/components/organisms/CategoryDonut';
 import { IncomeExpenseChart } from '@/components/organisms/IncomeExpenseChart';
-import { CurrencyText } from '@/components/atoms/CurrencyText';
-import type { BalancePoint } from '@/domain/finance/types';
-import type { CategoryBreakdown } from '@/domain/finance/types';
-import type { MonthlySummary } from '@/domain/finance/types';
-import { formatPercent } from '@/lib/format/formatPercent';
+import type { BalancePoint, CategoryBreakdown, MonthlySummary } from '@/domain/finance/types';
 import { formatMonthLong } from '@/lib/format/formatMonth';
-import { BRAND } from '@/lib/theme/palette';
+import { formatPercent } from '@/lib/format/formatPercent';
 
 export interface ReportsSummaryProps {
   summaries: MonthlySummary[];
@@ -35,7 +34,9 @@ const COLUMNS: ColumnsType<SummaryColumns> = [
     dataIndex: 'label',
     key: 'label',
     render: (_label, record) => (
-      <span style={{ fontWeight: 500, color: BRAND.inkSoft }}>{formatMonthLong(record.month)}</span>
+      <span className="ff-amount ff-amount-md ff-amount-strong ff-tone-default">
+        {formatMonthLong(record.month)}
+      </span>
     ),
   },
   {
@@ -57,110 +58,98 @@ const COLUMNS: ColumnsType<SummaryColumns> = [
     dataIndex: 'net',
     key: 'net',
     align: 'right',
-    render: (net: number) => (
-      <CurrencyText value={net} tone={net >= 0 ? 'positive' : 'negative'} />
-    ),
+    render: (net: number) => <CurrencyText value={net} tone={net >= 0 ? 'positive' : 'negative'} />,
   },
   {
-    title: 'Savings Rate',
+    title: 'Savings rate',
     dataIndex: 'savingsRate',
     key: 'savingsRate',
     align: 'right',
-    render: (rate: number) => (
-      <span
-        style={{
-          fontSize: 13,
-          fontWeight: 600,
-          fontVariantNumeric: 'tabular-nums',
-          color: BRAND.text,
-        }}
-      >
-        {formatPercent(rate, 1)}
-      </span>
-    ),
+    render: (rate: number) => <span className="ff-rate">{formatPercent(rate, 1)}</span>,
   },
 ];
 
 /**
- * Range-scoped report body: the three dashboard charts plus a per-month
- * summary table with a totals footer. Renders an Empty card for dead ranges.
+ * Range-scoped report body: the two comparison charts, the balance trend, and a
+ * per-month table closed by a totals row — the same shape as the budgets card, so
+ * the two pages read as chapters of one document.
  */
-export function ReportsSummary({
-  summaries,
-  expenseBreakdown,
-  balanceTrend,
-}: ReportsSummaryProps) {
+export function ReportsSummary({ summaries, expenseBreakdown, balanceTrend }: ReportsSummaryProps) {
+  const wrapperRef = useRef<HTMLDivElement>(null);
+
+  // antd owns the horizontal-scroll container (.ant-table-content) as internal
+  // DOM; make it keyboard-focusable with an accessible name so keyboard users
+  // can scroll clipped columns (WCAG 2.1.1; axe scrollable-region-focusable).
+  useEffect(() => {
+    const scroller = wrapperRef.current?.querySelector('.ant-table-content');
+    if (scroller) {
+      scroller.setAttribute('tabindex', '0');
+      scroller.setAttribute('role', 'region');
+      scroller.setAttribute('aria-label', 'Monthly breakdown (scrollable table region)');
+    }
+  });
+
   if (summaries.length === 0) {
     return (
-      <Card variant="outlined">
+      <DocumentCard title="Monthly breakdown">
         <Empty description="No transactions in the selected date range" />
-      </Card>
+      </DocumentCard>
     );
   }
 
   const totalIncome = summaries.reduce((sum, s) => sum + s.income, 0);
   const totalExpense = summaries.reduce((sum, s) => sum + s.expense, 0);
   const totalNet = totalIncome - totalExpense;
-  const totalRate = totalIncome === 0 ? 0 : Math.min(Math.max(totalNet / totalIncome, 0), 1);
+  const totalRate = totalIncome === 0 ? 0 : totalNet / totalIncome;
 
   return (
-    <Flex vertical gap={24}>
-      <Row gutter={[24, 24]}>
-        <Col xs={24} lg={14}>
-          <IncomeExpenseChart summaries={summaries} />
-        </Col>
-        <Col xs={24} lg={10}>
-          <CategoryDonut breakdown={expenseBreakdown} />
-        </Col>
-        <Col span={24}>
-          <BalanceTrendChart points={balanceTrend} />
-        </Col>
-        <Col span={24}>
-          <Card variant="outlined" title="Monthly Breakdown" styles={{ body: { paddingTop: 4 } }}>
-            <Table<SummaryColumns>
-              rowKey="month"
-              size="middle"
-              columns={COLUMNS}
-              dataSource={summaries}
-              pagination={{ pageSize: 12, hideOnSinglePage: true, size: 'small' }}
-              scroll={{ x: 590 }}
-              summary={() => (
-                <Table.Summary fixed>
-                  <Table.Summary.Row>
-                    <Table.Summary.Cell index={0}>
-                      <span style={{ fontWeight: 700, color: BRAND.ink }}>Total</span>
-                    </Table.Summary.Cell>
-                    <Table.Summary.Cell index={1} align="right">
-                      <CurrencyText value={totalIncome} tone="positive" weight={700} />
-                    </Table.Summary.Cell>
-                    <Table.Summary.Cell index={2} align="right">
-                      <CurrencyText value={totalExpense} weight={700} />
-                    </Table.Summary.Cell>
-                    <Table.Summary.Cell index={3} align="right">
-                      <CurrencyText
-                        value={totalNet}
-                        tone={totalNet >= 0 ? 'positive' : 'negative'}
-                        weight={700}
-                      />
-                    </Table.Summary.Cell>
-                    <Table.Summary.Cell index={4} align="right">
-                      <span
-                        style={{
-                          fontWeight: 700,
-                          color: BRAND.ink,
-                          fontVariantNumeric: 'tabular-nums',
-                        }}
-                      >
-                        {formatPercent(totalRate, 1)}
-                      </span>
-                    </Table.Summary.Cell>
-                  </Table.Summary.Row>
-                </Table.Summary>
-              )}
-            />
-          </Card>
-        </Col>
-      </Row>
-    </Flex>
+    <div className="ff-stack">
+      <div className="ff-grid ff-grid-2">
+        <IncomeExpenseChart summaries={summaries} />
+        <CategoryDonut breakdown={expenseBreakdown} />
+      </div>
+
+      <BalanceTrendChart points={balanceTrend} />
+
+      <DocumentCard title="Monthly breakdown" bodyPaddingTop={4}>
+        <div ref={wrapperRef}>
+          <Table<SummaryColumns>
+            rowKey="month"
+            size="middle"
+            columns={COLUMNS}
+            dataSource={summaries}
+            pagination={{ pageSize: 12, hideOnSinglePage: true, size: 'small' }}
+            scroll={{ x: 600 }}
+            summary={() => (
+              <Table.Summary fixed>
+                <Table.Summary.Row>
+                  <Table.Summary.Cell index={0}>
+                    <span className="ff-amount ff-amount-md ff-amount-strong ff-tone-default">
+                      Total
+                    </span>
+                  </Table.Summary.Cell>
+                  <Table.Summary.Cell index={1} align="right">
+                    <CurrencyText value={totalIncome} tone="positive" strong />
+                  </Table.Summary.Cell>
+                  <Table.Summary.Cell index={2} align="right">
+                    <CurrencyText value={totalExpense} strong />
+                  </Table.Summary.Cell>
+                  <Table.Summary.Cell index={3} align="right">
+                    <CurrencyText
+                      value={totalNet}
+                      tone={totalNet >= 0 ? 'positive' : 'negative'}
+                      strong
+                    />
+                  </Table.Summary.Cell>
+                  <Table.Summary.Cell index={4} align="right">
+                    <span className="ff-rate ff-rate-strong">{formatPercent(totalRate, 1)}</span>
+                  </Table.Summary.Cell>
+                </Table.Summary.Row>
+              </Table.Summary>
+            )}
+          />
+        </div>
+      </DocumentCard>
+    </div>
   );
 }

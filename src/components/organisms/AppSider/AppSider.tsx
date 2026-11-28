@@ -16,9 +16,9 @@ import type { ReactElement } from 'react';
 import { BrandLogo } from '@/components/atoms/BrandLogo';
 
 export interface AppSiderProps {
-  /** Below `md` the fixed sider is replaced by a Drawer. */
+  /** Below `md` the fixed rail is replaced by a Drawer. */
   isMobile: boolean;
-  /** Icon-only (80px) vs full (232px) sider state; toggled via the header trigger. */
+  /** Icon-only (80px) vs full (232px) rail state; toggled from the header. */
   collapsed: boolean;
   /** Open state of the mobile Drawer variant. */
   mobileOpen: boolean;
@@ -34,8 +34,8 @@ interface NavItem {
 
 /** Primary navigation. Keys are real App Router routes in the (app) group. */
 const NAV_ITEMS: readonly NavItem[] = [
-  { key: '/', icon: <DashboardOutlined />, label: 'Dashboard' },
-  { key: '/transactions', icon: <TransactionOutlined />, label: 'Transactions' },
+  { key: '/', icon: <DashboardOutlined />, label: 'Overview' },
+  { key: '/transactions', icon: <TransactionOutlined />, label: 'Ledger' },
   { key: '/budgets', icon: <PieChartOutlined />, label: 'Budgets' },
   { key: '/reports', icon: <LineChartOutlined />, label: 'Reports' },
   { key: '/settings', icon: <SettingOutlined />, label: 'Settings' },
@@ -43,9 +43,11 @@ const NAV_ITEMS: readonly NavItem[] = [
 
 interface AppNavMenuProps {
   onSelect?: () => void;
+  /** Hides the footer when the rail is collapsed to icons. */
+  showFooter?: boolean;
 }
 
-function AppNavMenu({ onSelect }: AppNavMenuProps) {
+function AppNavMenu({ onSelect, showFooter = true }: AppNavMenuProps) {
   const pathname = usePathname();
 
   const items: MenuProps['items'] = NAV_ITEMS.map(({ key, icon, label }) => ({
@@ -55,37 +57,41 @@ function AppNavMenu({ onSelect }: AppNavMenuProps) {
   }));
 
   return (
-    <Menu
-      mode="inline"
-      items={items}
-      selectedKeys={[pathname]}
-      onClick={onSelect}
-      style={{ borderInlineEnd: 'none', paddingTop: 8 }}
-    />
+    <>
+      <Menu
+        theme="dark"
+        mode="inline"
+        items={items}
+        selectedKeys={[pathname]}
+        onClick={onSelect}
+        style={{ borderInlineEnd: 'none', background: 'transparent', paddingTop: 8 }}
+      />
+      {showFooter ? (
+        <div className="ff-rail-footer">
+          <strong>Local ledger</strong>
+          <span>Transactions stay in this browser.</span>
+        </div>
+      ) : null}
+    </>
   );
 }
 
 /**
  * Application navigation.
- * Desktop/tablet: sticky light `Layout.Sider` (232px, collapsible to 80px).
- * Mobile (< md): left `Drawer` hosting the same menu.
- * Active state derives from the URL via usePathname(); items are next/link
- * so navigation is fully client-side and shareable.
+ * ≥ md: sticky ink rail, 232px, collapsible to 80px.
+ * < md: left drawer hosting the same menu.
+ * Active state derives from the URL; items are `next/link`, so navigation is
+ * client-side and every route stays shareable.
  */
-export function AppSider({
-  isMobile,
-  collapsed,
-  mobileOpen,
-  onMobileClose,
-}: AppSiderProps) {
+export function AppSider({ isMobile, collapsed, mobileOpen, onMobileClose }: AppSiderProps) {
   if (isMobile) {
     return (
       <Drawer
         placement="left"
-        width={260}
+        width={272}
         open={mobileOpen}
         onClose={onMobileClose}
-        title={<BrandLogo size={30} />}
+        title={<BrandLogo />}
         styles={{ body: { padding: 0 } }}
       >
         <AppNavMenu onSelect={onMobileClose} />
@@ -95,7 +101,8 @@ export function AppSider({
 
   return (
     <Layout.Sider
-      theme="light"
+      className="ff-rail"
+      theme="dark"
       width={232}
       collapsedWidth={80}
       collapsed={collapsed}
@@ -106,10 +113,10 @@ export function AppSider({
         alignSelf: 'flex-start',
         overflowY: 'auto',
         overflowX: 'hidden',
-        borderInlineEnd: '1px solid rgba(226, 232, 240, 0.9)',
       }}
     >
-      <AppNavMenu />
+      <BrandLogo withWordmark={!collapsed} />
+      <AppNavMenu showFooter={!collapsed} />
     </Layout.Sider>
   );
 }
