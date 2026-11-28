@@ -40,7 +40,7 @@ Live Demo: https://personal-finance-dashboard-hazel-alpha.vercel.app
 1. Clone the repository:
    ```bash
    git clone https://github.com/mmy-lana/personal-finance-dashboard.git
-   cd finflow
+   cd personal-finance-dashboard
    ```
 
 2. Install dependencies:
